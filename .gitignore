@@ -1,0 +1,15 @@
+# Game SWF files and external game data (excluded for copyright safety)
+swf/*
+!swf/00-instructions.html
+!swf/00-ripped.html
+*.swf
+
+# Rust build artifacts & compiled executables
+nitrome-browser/target/
+*.exe
+*.pdb
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini

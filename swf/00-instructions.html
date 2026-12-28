@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<title>Instrucciones</title>
+	<style type="text/css">
+		body {
+			margin: 0;
+			padding: 0;
+			padding-top: 110px;
+			background-color: rgb(0,0,0); /* ie fallback */
+			background-color: rgba(0,0,0,0.85);
+			font-family: Arial, sans-serif;
+			color: #FFF;
+			font-size: 11px;
+			line-height: 1.5em;
+			text-align: center;
+		}
+		#info {
+			margin-top: 25px;
+			color: #FB4;
+			font-size: 12px;
+		}
+	</style>
+</head>
+<body>
+	<img src="../img/nitrome_logo.png" alt="Nitrome Archive Collection" />
+	<p id="instrSubtitle">
+		<em>¡La colección que archiva todos los juegos de Nitrome!</em>
+	</p>
+	<p id="info">Usa el enlace "<strong>¿El juego no funciona?</strong>", abajo a la izquierda, para configurar Flash correctamente (de lo contrario muchos juegos pueden no funcionar).</p>
+	<script>
+		(function () {
+			var TEXTS = {
+				es: {
+					title: 'Instrucciones',
+					subtitle: '¡La colección que archiva todos los juegos de Nitrome!',
+					info: 'Usa el enlace "<strong>¿El juego no funciona?</strong>", abajo a la izquierda, para configurar Flash correctamente (de lo contrario muchos juegos pueden no funcionar).'
+				},
+				en: {
+					title: 'Instructions',
+					subtitle: 'The collection archiving all Nitrome games!',
+					info: 'Use the "<strong>Game not working?</strong>" link, bottom left, to configure Flash properly (otherwise many games may not work).'
+				},
+				ru: {
+					title: 'Инструкция',
+					subtitle: 'Коллекция, архивирующая все игры Nitrome!',
+					info: 'Используйте ссылку «<strong>Игра не работает?</strong>» внизу слева, чтобы правильно настроить Flash (иначе многие игры могут не работать).'
+				}
+			};
+			function applyLang(lang) {
+				var t = TEXTS[lang] || TEXTS.es;
+				document.documentElement.lang = TEXTS[lang] ? lang : 'es';
+				document.title = t.title;
+				var sub = document.getElementById('instrSubtitle');
+				if (sub) {
+					sub.innerHTML = '<em>' + t.subtitle + '</em>';
+				}
+				var info = document.getElementById('info');
+				if (info) {
+					info.innerHTML = t.info;
+				}
+			}
+			var lang = null;
+			try {
+				var m = window.location.search.match(/[?&]lang=([a-z]{2})/);
+				if (m && TEXTS[m[1]]) lang = m[1];
+			} catch (e) {}
+			if (!lang) {
+				try {
+					var saved = window.localStorage.getItem('nitrome_lang');
+					if (saved && TEXTS[saved]) lang = saved;
+				} catch (e) {}
+			}
+			applyLang(lang || 'es');
+			window.addEventListener('message', function (e) {
+				if (e.data && e.data.type === 'nitrome:set-lang' && TEXTS[e.data.lang]) {
+					applyLang(e.data.lang);
+				}
+			});
+		})();
+	</script>
+</body>
+</html>

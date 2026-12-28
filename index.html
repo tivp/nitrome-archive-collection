@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<!--  Nitrome.123  |  ver.2013-06a  |  ~druuge~  -->
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<title>Nitrome Archive Collection</title>
+	<link rel="icon" type="image/gif" href="img/favicon.gif" />
+	<style>
+		@font-face {
+			font-family: 'monacoregular';
+			src: url('font/monaco-webfont.eot');
+			src: url('font/monaco-webfont.eot?#iefix') format('embedded-opentype'),
+				 url('font/monaco-webfont.woff') format('woff'),
+				 url('font/monaco-webfont.ttf') format('truetype'),
+				 url('font/monaco-webfont.svg#monacoregular') format('svg');
+			font-weight: normal;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'NitromePixel';
+			src: url('font/PressStart2P.ttf') format('truetype');
+			font-weight: normal;
+			font-style: normal;
+			font-display: swap;
+		}
+		:root {
+			--skin-bar-top: #FFDA45;
+			--skin-bar-bottom: #FF8D22;
+			--skin-bar-shine: #FFF0A8;
+			--skin-border: #752000;
+			--skin-outline: #6D0038;
+			--nitrome-gloss-height: 7px;
+		}
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+		/* selectores de etiquetas: */
+		html {
+			height: 100%;
+		}
+		body {
+			font-family: Arial, sans-serif;
+			font-size: 11px;
+			color: #FFF;
+			background-image: none;
+			background-position: center center;
+			min-height: 100%;
+			margin: 0;
+			padding: 16px 16px 16px 86px;
+			box-sizing: border-box;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+		}
+		a {
+			color: #FFF;
+			text-decoration: underline;
+		}
+		h2 {
+			font-family: 'monacoregular', Arial, sans-serif;
+			font-size: 17px;
+			font-weight: bold;
+			color: #FFF;
+			margin: 0;
+			padding: 0;
+		}
+		h3 {
+			font-family: 'monacoregular', Arial, sans-serif;
+			font-size: 17px;
+			color: #FB4;
+			margin: 0;
+			padding: 3px 0;
+		}
+		/* botones del panel: */
+		#panelButtons {
+			background-color: rgb(0,0,0); /* ie fallback */
+			background-color: rgba(0,0,0,0.75);
+			border-right: 1px solid #000;
+			text-align: center;
+			width: 70px;
+			height: 100%;
+			position: absolute;
+			right: -71px;
+		}
+		#buttonHelp {
+			position: absolute;
+			bottom: 0;
+			padding: 10px;
+			padding-top: 20px;
+			text-shadow: 1px 1px 0 #000;
+			cursor: pointer;
+			background-image: url(img/button_help.png);
+			background-repeat: no-repeat;
+			background-position: center top;
+		}
+		#buttonHelp:hover {
+			color: #FB4;
+		}
+		.panelButtonsDivider {
+			background-color: rgb(128,128,128); /* ie fallback */
+			background-color: rgba(255,255,255,0.5);
+			border-top: 1px solid #000;
+			height: 1px;
+			width: 20px;
+			margin: 10px auto;
+		}
+		#buttonHome {
+			margin-top: 10px;
+		}
+		/* panel desplegable: */
+		#panelLeft {
+			background-color: rgb(0,0,0); /* ie fallback */
+			background-color: rgba(0,0,0,0.75);
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: -260px;
+			width: 260px;
+			z-index: 1000;
+		}
+		#panelLeft * {
+			outline: none;
+		}
+		#panelLeft ul {
+			margin: 0;
+			padding: 0;
+			height: 100%;
+		}
+		#panelLeft img {
+			cursor: pointer;
+		}
+		/* listas de selección del menú: */
+		#panelLeft li {
+			display: block;
+			margin: 0;
+			padding: 0;
+			padding-right: 10px;
+			list-style-type: none;
+			text-align: left;
+			height: 60px;
+			margin: 10px;
+			font-size: 10px;
+			line-height: 12px;
+			border-radius: 5px;
+			border: 2px solid rgb(0,0,0); /* ie fallback */
+			border: 2px dotted rgba(0,0,0,0);
+		}
+		#panelLeft #selectSwf li img {
+			float: left;
+			margin-right: 10px;
+		}
+		#selectSkin li.skin-item {
+			cursor: pointer;
+			padding: 10px;
+			background-position: center 75%;
+			border: 2px solid #000;
+			text-shadow: 1px 1px 0 #000;
+			overflow: hidden;
+		}
+		#selectSkin li.skin-item h3 {
+			display: inline-block;
+			max-width: calc(100% + 10px);
+			box-sizing: border-box;
+			margin: 0 0 0 -10px;
+			padding: 3px 10px;
+			background: rgba(0, 0, 0, 0.68);
+			border-radius: 0 4px 4px 0;
+			line-height: 1.15;
+		}
+		#selectSkin li.skin-item:hover {
+			cursor: pointer;
+			border-color: #FFF;
+		}
+		#selectSkin li.skin-section-header {
+			height: auto !important;
+			padding: 7px 6px !important;
+			margin: 10px -2px 6px 0 !important;
+			background: #F08018 !important;
+			border: 0 !important;
+			border-radius: 0 !important;
+			cursor: default !important;
+			text-align: center;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+			font-size: 13.5px;
+			font-weight: 700;
+			letter-spacing: 0.2px;
+			line-height: 1.25;
+			color: #FFF;
+			text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+		}
+		#selectSkin li.skin-section-header:first-child {
+			margin-top: 0 !important;
+		}
+		#selectNeutronized li {
+			cursor: pointer;
+			padding: 5px;
+		}
+		#selectNeutronized li img {
+			border-radius: 5px;
+			border: 2px #FFF solid;
+		}
+		#selectNeutronized li h3 {
+			float: right;
+			width: 60px;
+			text-align: left;
+		}
+		#selectSwf li:hover, #selectNeutronized li:hover {
+			cursor: pointer;
+			background-color: rgb(128,128,128); /* ie fallback */
+			background-color: rgba(255,255,255,0.25);
+		}
+		#selectHelp {
+			margin-top: 0;
+			padding: 14px 12px;
+			border-right: 1px solid #000;
+			font-size: 12px;
+			line-height: 1.5em;
+			position: absolute;
+			top: 50%;
+			left: 0;
+			right: 0;
+			transform: translateY(-50%);
+			max-height: 100%;
+			overflow-y: auto;
+			box-sizing: border-box;
+		}
+		#panelDrawerBody {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			right: 0;
+		}
+		/* buscador de juegos estilo Nitrome.com: */
+		#gameSearchBar {
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 42px;
+			padding: 6px 8px;
+			box-sizing: border-box;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			z-index: 5;
+			background: rgba(20, 26, 34, 0.92);
+			border-bottom: 1px solid #000;
+		}
+		body.nitrome-window-mode #gameSearchBar {
+			background: linear-gradient(180deg, var(--skin-bar-top) 0, var(--skin-bar-top) var(--nitrome-gloss-height), var(--skin-bar-bottom) var(--nitrome-gloss-height), var(--skin-bar-bottom) 100%);
+			border-bottom: 1px solid var(--skin-border);
+			box-shadow:
+				inset 0 1px 0 var(--skin-bar-shine, rgba(255,255,255,0.65)),
+				inset 0 -1px 0 var(--skin-bar-top),
+				inset 1px 0 0 rgba(255,255,255,0.3),
+				inset -1px 0 0 rgba(255,255,255,0.2);
+		}
+		.search-field-wrap {
+			position: relative;
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+			height: 26px;
+			box-sizing: border-box;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 2px;
+			border-image-source: var(--sb-frame);
+			border-image-slice: 5 fill;
+			border-image-width: 5px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+			overflow: visible;
+		}
+		#gameSearchInput {
+			width: 100%;
+			height: 100%;
+			padding: 0 12px 0 5px;
+			border: 0;
+			background: transparent;
+			color: #FFFFFF;
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 11px;
+			font-weight: normal;
+			outline: none;
+			box-sizing: border-box;
+		}
+		#gameSearchInput::placeholder {
+			color: #FFFFFF;
+			opacity: 1;
+		}
+		#gameSearchClear {
+			display: block;
+			position: absolute;
+			right: -10px;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 15px;
+			height: 15px;
+			padding: 0;
+			border: 0;
+			background-color: transparent;
+			background-image: var(--sb-btn);
+			background-size: 15px 15px;
+			background-repeat: no-repeat;
+			image-rendering: pixelated;
+			font-size: 0;
+			color: transparent;
+			cursor: pointer;
+			z-index: 2;
+		}
+		#gameSearchClear:hover,
+		#gameSearchClear:focus-visible {
+			background-image: var(--sb-btn-hover);
+			outline: none;
+		}
+		#gameSearchBtn {
+			width: 28px;
+			height: 28px;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			cursor: pointer;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-left: 6px;
+		}
+		#gameSearchBtn img {
+			width: 26px;
+			height: 26px;
+			display: block;
+			image-rendering: pixelated;
+			transition: filter 0.12s ease;
+			filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.45));
+		}
+		#gameSearchBtn:hover img {
+			filter: brightness(1.25) saturate(1.1) drop-shadow(0 0 3px rgba(255, 224, 102, 0.75)) drop-shadow(1px 1px 0 rgba(0,0,0,0.45));
+		}
+		#selectSwfWrap {
+			position: absolute;
+			top: 42px;
+			bottom: 0;
+			left: 0;
+			right: 0;
+		}
+		#gameSearchEmpty {
+			display: none;
+			padding: 24px 14px;
+			text-align: center;
+			font-family: Arial, sans-serif;
+			font-size: 11px;
+			line-height: 1.5;
+			color: #FFF;
+		}
+		/* otros: */
+		#gameWrapper {
+			display: inline-block;
+			margin: auto;
+			flex-shrink: 0;
+		}
+		/* Modo clásico (skins originales de Nitrome.123, sin barra de ventana) */
+		#gameWindow {
+			position: relative;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+			background: transparent;
+		}
+		#windowTitleBar {
+			display: none;
+		}
+		#windowTitleCanvas {
+			display: block;
+			image-rendering: pixelated;
+			margin-top: 1px;
+		}
+		#windowBody {
+			padding: 0;
+			background: transparent;
+			border-radius: 0;
+		}
+		#swfContainer {
+			display: block;
+			margin: 0;
+			border: 6px #FFF solid;
+			outline: 1px #000 solid;
+			background-color: #000;
+		}
+		/* Modo ventana oficial de Nitrome.com (solo skins de la sección Nitrome.com) */
+		body.nitrome-window-mode #gameWindow {
+			border: 1px solid var(--skin-border);
+			border-radius: 4px 4px 2px 2px;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+			background: #FFF;
+		}
+		body.nitrome-window-mode #windowTitleBar {
+			display: flex;
+			align-items: center;
+			height: 21px;
+			padding: 0 26px 0 7px;
+			box-sizing: border-box;
+			border-radius: 3px 3px 0 0;
+			background: linear-gradient(180deg, var(--skin-bar-top) 0, var(--skin-bar-top) var(--nitrome-gloss-height), var(--skin-bar-bottom) var(--nitrome-gloss-height), var(--skin-bar-bottom) 100%);
+			border-bottom: 1px solid var(--skin-border);
+			box-shadow:
+				inset 0 1px 0 var(--skin-bar-shine, rgba(255,255,255,0.75)),
+				inset 0 -1px 0 var(--skin-bar-top),
+				inset 1px 0 0 rgba(255,255,255,0.35),
+				inset -1px 0 0 rgba(255,255,255,0.25);
+			text-align: left;
+			overflow: hidden;
+		}
+		body.nitrome-window-mode #windowBody {
+			padding: 4px;
+			background: #FFF;
+			border-radius: 0 0 2px 2px;
+		}
+		body.nitrome-window-mode #swfContainer {
+			border: 0;
+			outline: 0;
+		}
+		#buttonFullscreen {
+			display: none;
+			position: absolute;
+			top: -19px;
+			right: 2px;
+			width: 15px;
+			height: 15px;
+			cursor: pointer;
+			image-rendering: pixelated;
+			z-index: 5;
+			transition: filter 0.12s ease;
+			filter: none;
+		}
+		body.nitrome-window-mode #buttonFullscreen {
+			top: 3px;
+			right: 4px;
+		}
+		#buttonFullscreen:hover {
+			filter: brightness(1.25) saturate(1.1) drop-shadow(0 0 3px rgba(255, 224, 102, 0.8));
+		}
+		#swfContainer.fullscreen-active {
+			position: fixed !important;
+			top: 0 !important;
+			left: 0 !important;
+			width: 100vw !important;
+			height: 100vh !important;
+			margin: 0 !important;
+			border: 0 !important;
+			outline: 0 !important;
+			z-index: 99999 !important;
+			background-color: #000 !important;
+		}
+		#credits {
+			text-align: right;
+			font-size: 10px;
+			position: fixed;
+			bottom: 10px;
+			right: 10px;
+			text-shadow: 1px 1px 0 #000;
+		}
+		#logo {
+			position: fixed;
+			bottom: 25px;
+			right: 10px;
+		}
+		#buttonEasterEgg {
+			position:relative;
+			top: 3px;
+			cursor: pointer;
+		}
+		#selectNeutronized #infoNeutronized {
+			height: auto;
+			padding: 10px;
+			padding-bottom: 0;
+			font-size: 12px;
+			line-height: 1.5em;
+			text-align: center;
+		}
+		/* variables de color por defecto (azul Nitrome clásico) y adaptables al tema activo */
+		:root {
+			--skin-bar-top: #59ACFF;
+			--skin-bar-bottom: #0671FF;
+			--skin-bar-shine: #9CD2FF;
+			--skin-border: #010C1C;
+			--skin-outline: #0A2B66;
+		}
+		/* selector de idioma pixel-art fiel a Nitrome.com (plantillas 9-slice + palette-swap en canvas): */
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+		#langSwitcher {
+			position: fixed;
+			top: 12px;
+			right: 12px;
+			z-index: 1100;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			text-align: left;
+			-webkit-user-select: none;
+			user-select: none;
+		}
+		#langToggle {
+			display: inline-flex;
+			align-items: stretch;
+			gap: 0;
+			padding: 0;
+			margin: 0;
+			background: transparent;
+			border: 0;
+			cursor: pointer;
+			outline: none;
+			image-rendering: pixelated;
+		}
+		.lang-toggle-main {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			height: 22px;
+			min-width: 86px;
+			padding: 0 6px 0 5px;
+			box-sizing: border-box;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 1px;
+			border-image-source: var(--cb-toggle-main);
+			border-image-slice: 8 5 3 5 fill;
+			border-image-width: 8px 5px 3px 5px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+		}
+		.lang-toggle-arrow {
+			display: block;
+			width: 20px;
+			height: 22px;
+			padding: 0;
+			border: 0;
+			flex-shrink: 0;
+			background-image: var(--cb-toggle-arrow-down);
+			background-size: 20px 22px;
+			background-repeat: no-repeat;
+			image-rendering: pixelated;
+		}
+		#langSwitcher.open .lang-toggle-arrow {
+			background-image: var(--cb-toggle-arrow-up);
+		}
+		#langToggle:hover,
+		#langToggle:focus-visible {
+			filter: brightness(1.07);
+		}
+		.lang-flag {
+			width: 20px;
+			height: 14px;
+			display: inline-block;
+			background-image: url('img/lang_ui_sprites.png');
+			background-repeat: no-repeat;
+			image-rendering: pixelated;
+			flex-shrink: 0;
+		}
+		.flag-es { background-position: 0px 0px; }
+		.flag-en { background-position: -24px 0px; }
+		.flag-ru { background-position: -48px 0px; }
+		.lang-label-img {
+			display: block;
+			margin-top: 1px;
+			image-rendering: pixelated;
+			flex-shrink: 0;
+		}
+		#langMenu {
+			display: none;
+			position: absolute;
+			top: calc(100% + 3px);
+			right: 0;
+			min-width: 114px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			box-sizing: border-box;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 4px;
+			border-image-source: var(--cb-menu-frame);
+			border-image-slice: 4 fill;
+			border-image-width: 4px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+		}
+		#langSwitcher.open #langMenu {
+			display: flex;
+			flex-direction: column;
+			gap: 1px;
+		}
+		.lang-option {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			height: 21px;
+			padding: 0 3px 0 2px;
+			box-sizing: border-box;
+			cursor: pointer;
+			outline: none;
+			white-space: nowrap;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 3px;
+			border-image-source: var(--cb-opt-inactive);
+			border-image-slice: 3 fill;
+			border-image-width: 3px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+		}
+		.lang-option:hover,
+		.lang-option:focus,
+		.lang-option[aria-selected="true"] {
+			border-image-source: var(--cb-opt-active);
+		}
+		.lang-check {
+			margin-left: auto;
+			width: 10px;
+			height: 8px;
+			flex-shrink: 0;
+			background-image: var(--cb-check);
+			background-size: 10px 8px;
+			background-repeat: no-repeat;
+			image-rendering: pixelated;
+			opacity: 0;
+		}
+		.lang-option[aria-selected="true"] .lang-check {
+			opacity: 1;
+		}
+	</style>
+	<link rel="stylesheet" href="js/jquery.jscrollpane.css" />
+	<style>
+		/* ajustes de jScrollPane: */
+		.jspDrag, .jspCap, .jspCapTop {
+			background-color: rgb(128,128,128); /* ie fallback */
+			background-color: rgba(255,255,255,0.25);
+		}
+		.jspDrag {
+			background-image: url(img/scroll_arrows.png);
+			background-repeat: no-repeat;
+			background-position: center;
+			min-height: 36px;
+		}
+		.jspTrack {
+			background-color: rgb(0,0,0); /* ie fallback */
+			background-color: rgba(0,0,0,0.25);
+		}
+		.jspVerticalBar {
+			/* left: 0; descomentar para alinear la barra a la izquierda */
+			background-color: transparent;
+			border: 1px solid #000;
+		}
+		.scroll-pane {
+			width: 100%;
+			height: 200px;
+			overflow: auto;
+		}
+	</style>
+	<script src="js/jquery-1.9.1.min.js"></script>
+	<script src="js/jquery.mousewheel.js"></script>
+	<script src="js/jquery.jscrollpane.min.js"></script>
+	<script src="js/i18n.js"></script>
+	<script src="js/nitrome-font.js"></script>
+	<script src="js/nitrome-combobox.js"></script>
+	<script>
+		var current_swf_width = 550;
+		var current_swf_height = 400;
+		var is_fullscreen = false;
+		var current_lang = 'es';
+		var panel_mode = 'play'; // 'play' | 'ripped'
+		var window_mode = 'home'; // 'home' | 'game' | 'ripped'
+		var current_skin_key = null;
+		var last_game_rel = 'avalanche/avalanche.swf';
+		var last_game_title = 'Avalanche';
+		function setWindowTitle(text){
+			var up = String(text || '').toUpperCase();
+			$('#windowTitleText').text(up);
+			var canvas = document.getElementById('windowTitleCanvas');
+			if (canvas && typeof window.renderNitromeBarTitle === 'function') {
+				var meta = (current_skin_key && window.NITROME_SKINS && window.NITROME_SKINS[current_skin_key]) || null;
+				window.renderNitromeBarTitle(canvas, up, {
+					outlineTop: (meta && meta.titleOutline) || '#6D0038',
+					outlineBottom: (meta && meta.border) || '#36001C',
+					haloColor: 'rgba(255,255,255,0.45)',
+					scale: 1
+				});
+			}
+		}
+		function syncTitles(){
+			if (!window.NITROME_I18N || !window.NITROME_I18N[current_lang]) return;
+			var wt = window.NITROME_I18N[current_lang].windowTitles;
+			if (!wt) return;
+			if (window_mode === 'home') {
+				setWindowTitle(wt.home);
+			} else if (window_mode === 'ripped') {
+				setWindowTitle(wt.ripped + ' • ' + last_game_title);
+			} else {
+				setWindowTitle(last_game_title);
+			}
+		}
+		function applySkin(skinKey){
+			var $items = $('#selectSkin li.skin-item');
+			var $match = skinKey ? $items.filter('[data-skin="' + skinKey + '"]') : $();
+			if (!$match.length) {
+				$match = $items.eq(0);
+				skinKey = $match.attr('data-skin');
+			}
+			current_skin_key = skinKey;
+			var meta = (window.NITROME_SKINS && window.NITROME_SKINS[skinKey]) || null;
+			var bgUrl = $match.css('backgroundImage');
+			if (meta) {
+				var root = document.documentElement.style;
+				root.setProperty('--skin-bar-top', meta.barTop);
+				root.setProperty('--skin-bar-bottom', meta.barBottom);
+				root.setProperty('--skin-bar-shine', meta.barShine || 'rgba(255,255,255,0.65)');
+				root.setProperty('--skin-border', meta.border);
+				root.setProperty('--skin-outline', meta.titleOutline || meta.border || '#0A2B66');
+			}
+			if (window.NitromeCombobox && typeof window.NitromeCombobox.applyTheme === 'function') {
+				window.NitromeCombobox.applyTheme(meta);
+			}
+			var swfElSkin = document.getElementById('swfContainer');
+			if (swfElSkin && swfElSkin.contentWindow) {
+				try {
+					swfElSkin.contentWindow.postMessage({ type: 'nitrome:set-skin', meta: meta }, '*');
+				} catch (e) {}
+			}
+			if (meta && meta.mode === 'nitrome') {
+				$('body').addClass('nitrome-window-mode').css({
+					backgroundImage: bgUrl,
+					backgroundColor: meta.bg,
+					backgroundRepeat: meta.repeat,
+					backgroundPosition: meta.pos,
+					backgroundAttachment: 'fixed'
+				});
+				syncTitles();
+			} else {
+				$('body').removeClass('nitrome-window-mode').css({
+					backgroundImage: bgUrl,
+					backgroundColor: '',
+					backgroundRepeat: 'repeat',
+					backgroundPosition: 'center center',
+					backgroundAttachment: ''
+				});
+			}
+			highlightSelected($match);
+			try {
+				window.localStorage.setItem('nitrome_skin', skinKey);
+			} catch (e) {}
+		}
+		function getSavedLang(){
+			try {
+				var saved = window.localStorage.getItem('nitrome_lang');
+				if (saved && window.NITROME_I18N && window.NITROME_I18N[saved]) {
+					return saved;
+				}
+			} catch (e) {}
+			return 'es';
+		}
+		function applyLanguage(lang){
+			if (!window.NITROME_I18N) return;
+			if (!window.NITROME_I18N[lang]) {
+				lang = 'es';
+			}
+			var dict = window.NITROME_I18N[lang];
+			current_lang = lang;
+			try {
+				window.localStorage.setItem('nitrome_lang', lang);
+			} catch (e) {}
+			document.documentElement.lang = lang;
+			$('#buttonHome').attr('src', dict.buttonHomeSrc).attr('alt', dict.buttonHomeAlt).attr('title', dict.buttonHomeTitle);
+			$('#buttonGame').attr('src', dict.buttonGamesSrc).attr('alt', dict.buttonGamesAlt);
+			$('#buttonSkin').attr('src', dict.buttonSkinsSrc).attr('alt', dict.buttonSkinsAlt);
+			$('#buttonRipped').attr('src', dict.buttonRippedSrc).attr('alt', dict.buttonRippedAlt).attr('title', dict.buttonRippedTitle);
+			$('#buttonHelp').text(dict.buttonHelp);
+			$('#buttonFullscreen').attr('alt', dict.buttonFullscreenAlt).attr('title', dict.buttonFullscreenTitle);
+			$('#langToggle').attr('aria-label', dict.langSelectorAria);
+			// help panel
+			var $help = $('#selectHelp').empty();
+			$help.append($('<h3>').text(dict.help.title));
+			$help.append($('<div>', { 'class': 'panelButtonsDivider' }));
+			$help.append($('<h2>').text('1'));
+			$help.append($('<p>').text(dict.help.step1));
+			$help.append($('<h2>').text('2'));
+			$help.append($('<p>').text(dict.help.step2));
+			$help.append($('<h2>').text('3'));
+			$help.append($('<p>').text(dict.help.step3));
+			$help.append($('<div>', { 'class': 'panelButtonsDivider' }));
+			$help.append($('<p>').append($('<em>').text(dict.help.note)));
+			// skins & section headers
+			if (dict.skinSections) {
+				$('#selectSkin li.skin-section-header').each(function(){
+					var sec = $(this).attr('data-skin-section');
+					if (sec && dict.skinSections[sec]) {
+						$(this).text(dict.skinSections[sec]);
+					}
+				});
+			}
+			$('#selectSkin li.skin-item').each(function(){
+				var skinKey = $(this).attr('data-skin');
+				if (skinKey && dict.skins[skinKey]) {
+					$(this).find('h3').text(dict.skins[skinKey]);
+				}
+			});
+			// games
+			$('#selectSwf li').each(function(){
+				var $li = $(this);
+				var key = $li.find('img').attr('alt');
+				if (!key || !dict.games[key]) return;
+				var $desc = $li.find('span.game-desc');
+				if (!$desc.length) {
+					$li.contents().filter(function(){
+						return this.nodeType === 3;
+					}).remove();
+					$desc = $('<span>', { 'class': 'game-desc' }).appendTo($li);
+				}
+				$desc.text(dict.games[key]);
+			});
+			// combobox visual state
+			var $opt = $('.lang-option[data-lang="' + lang + '"]');
+			$('.lang-option').attr('aria-selected', 'false');
+			if ($opt.length) {
+				$opt.attr('aria-selected', 'true');
+				$('#langCurrentFlag').removeClass('flag-es flag-en flag-ru').addClass('flag-' + lang);
+				$('#langCurrentLabel').text(dict.label);
+			}
+			if (window.NitromeCombobox && typeof window.NitromeCombobox.setLang === 'function') {
+				window.NitromeCombobox.setLang(lang);
+			}
+			// notify embedded instructions iframe
+			var swfEl = document.getElementById('swfContainer');
+			if (swfEl && swfEl.contentWindow) {
+				try {
+					swfEl.contentWindow.postMessage({ type: 'nitrome:set-lang', lang: lang }, '*');
+				} catch (e) {}
+			}
+			// search bar localization
+			$('#gameSearchInput').attr('placeholder', dict.searchPlaceholder);
+			$('#gameSearchBtn').attr('aria-label', dict.searchPlaceholder).attr('title', dict.searchPlaceholder);
+			$('#gameSearchClear').attr('title', dict.searchClearTitle);
+			$('#gameSearchEmpty').text(dict.searchEmpty);
+			if ($('#gameSearchInput').val()) {
+				filterGames();
+			}
+			syncTitles();
+		}
+		function normalizeSearchText(s){
+			var str = String(s || '').toLowerCase();
+			try {
+				str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+			} catch (e) {}
+			return str;
+		}
+		function filterGames(){
+			var raw = $('#gameSearchInput').val() || '';
+			var q = normalizeSearchText($.trim(raw));
+			var shown = 0;
+			$('#selectSwf li').each(function(){
+				if (!q) {
+					$(this).show();
+					shown++;
+					return;
+				}
+				var $li = $(this);
+				var title = normalizeSearchText($li.find('h3').text());
+				var desc = normalizeSearchText($li.find('.game-desc').text() || $li.text());
+				if (title.indexOf(q) !== -1 || desc.indexOf(q) !== -1) {
+					$li.show();
+					shown++;
+				} else {
+					$li.hide();
+				}
+			});
+			if (q && shown === 0) {
+				$('#gameSearchEmpty').show();
+				$('#selectSwf').hide();
+			} else {
+				$('#gameSearchEmpty').hide();
+				$('#selectSwf').show();
+			}
+			var jsp = $('#selectSwf').data('jsp');
+			if (jsp) {
+				jsp.reinitialise();
+				jsp.scrollToY(0);
+			}
+		}
+		function closeLangMenu(restoreFocus){
+			$('#langSwitcher').removeClass('open');
+			$('#langToggle').attr('aria-expanded', 'false');
+			if (restoreFocus) {
+				$('#langToggle').focus();
+			}
+		}
+		function openLangMenu(focusSelected){
+			$('#langSwitcher').addClass('open');
+			$('#langToggle').attr('aria-expanded', 'true');
+			if (focusSelected) {
+				var $target = $('.lang-option[aria-selected="true"]');
+				if (!$target.length) $target = $('.lang-option').first();
+				$target.focus();
+			}
+		}
+		function swfSelector(width, height, src, dir){
+			current_swf_width = width;
+			current_swf_height = height;
+			var isGameSwf = /\.swf(\?|$)/i.test(src);
+			if (!isGameSwf && is_fullscreen) {
+				exitFullscreen();
+			}
+			$('#buttonFullscreen').css('display', isGameSwf ? 'block' : 'none');
+			if (!is_fullscreen) {
+				$('#swfContainer').css('width', current_swf_width);
+				$('#swfContainer').css('height', current_swf_height);
+			}
+			$('#swfContainer').attr('src', dir+src);
+		}
+		function openRippedView(gameRel, gameTitle){
+			var g = gameRel || last_game_rel || 'aquanaut.swf';
+			var t = gameTitle || last_game_title || g;
+			last_game_rel = g;
+			last_game_title = t;
+			window_mode = 'ripped';
+			syncTitles();
+			var swfEl = document.getElementById('swfContainer');
+			var curSrc = swfEl ? (swfEl.getAttribute('src') || '') : '';
+			if (curSrc.indexOf('00-ripped.html') !== -1 && swfEl && swfEl.contentWindow) {
+				try {
+					swfEl.contentWindow.postMessage({ type: 'nitrome:rip-game', game: g, title: t }, '*');
+					return;
+				} catch (e) {}
+			}
+			var ripW = Math.min(960, Math.max(720, window.innerWidth - 130));
+			var ripH = Math.min(540, Math.max(440, window.innerHeight - 90));
+			swfSelector(ripW, ripH, '00-ripped.html?lang=' + encodeURIComponent(current_lang) + '&game=' + encodeURIComponent(g) + '&title=' + encodeURIComponent(t), 'swf/');
+		}
+		function enterFullscreen(){
+			var swfEl = document.getElementById('swfContainer');
+			if (!swfEl) return;
+			is_fullscreen = true;
+			$(swfEl).addClass('fullscreen-active');
+			if (window.ipc && typeof window.ipc.postMessage === 'function') {
+				window.ipc.postMessage('fullscreen:on');
+			}
+			if (typeof swfEl.requestFullscreen === 'function') {
+				try {
+					var p = swfEl.requestFullscreen();
+					if (p && typeof p.catch === 'function') p.catch(function(){});
+				} catch (e) {}
+			}
+			swfEl.focus();
+		}
+		function exitFullscreen(){
+			if (!is_fullscreen && !document.fullscreenElement) return;
+			is_fullscreen = false;
+			$('#swfContainer').removeClass('fullscreen-active').css({
+				width: current_swf_width,
+				height: current_swf_height
+			});
+			if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+				try {
+					var p = document.exitFullscreen();
+					if (p && typeof p.catch === 'function') p.catch(function(){});
+				} catch (e) {}
+			}
+			if (window.ipc && typeof window.ipc.postMessage === 'function') {
+				window.ipc.postMessage('fullscreen:off');
+			}
+		}
+		function stripAnimateIn(strip){
+			strip.stop(true, false).animate({
+				left: 0
+			}, 400);
+			$('body').stop(true, false).animate({
+				paddingLeft: parseInt($('#panelLeft').css('width'), 10) + 86
+			}, 400);
+		}
+		function stripAnimateOut(strip){
+			strip.stop(true, false).animate({
+				left: parseInt($('#panelLeft').css('width'), 10) * -1
+			}, 400);
+			$('body').stop(true, false).animate({
+				paddingLeft: 86
+			}, 400);
+		}
+		function highlightButton(exception){
+			$('#panelButtons img').css('opacity', 0.4);
+			if(exception){
+				$(exception).css('opacity', 1);
+			}
+			else{
+				$('#panelButtons img').css('opacity', 1);
+			}
+		}
+		function highlightSelected(selected){
+			$('#selectSwf li').css('borderColor', '');
+			$('#selectNeutronized li').css('borderColor', '');
+			selected.siblings().css('borderColor', '');
+			selected.css('borderColor', '#FB4');
+		}
+		$(document).ready(function(){
+			// huevo de pascua:
+			$('#buttonNeutronized').hide();
+			$('#buttonEasterEgg').click(function(){
+				$('#buttonNeutronized').toggle();
+			});
+			// idioma inicial y selector desplegable:
+			if (window.NitromeCombobox && typeof window.NitromeCombobox.applyTheme === 'function') {
+				window.NitromeCombobox.applyTheme(null);
+			}
+			var savedLang = getSavedLang();
+			applyLanguage(savedLang);
+			// cargar instrucciones por defecto:
+			swfSelector(550, 400, '00-instructions.html?lang=' + savedLang, 'swf/');
+			$('#langToggle').click(function(e){
+				e.stopPropagation();
+				if ($('#langSwitcher').hasClass('open')) {
+					closeLangMenu(false);
+				} else {
+					openLangMenu(true);
+				}
+			});
+			$('#langToggle').keydown(function(e){
+				if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					openLangMenu(true);
+				} else if (e.key === 'Escape') {
+					closeLangMenu(false);
+				}
+			});
+			$('.lang-option').click(function(e){
+				e.stopPropagation();
+				var lang = $(this).attr('data-lang');
+				applyLanguage(lang);
+				closeLangMenu(true);
+			});
+			$('.lang-option').keydown(function(e){
+				var $opts = $('.lang-option');
+				var idx = $opts.index(this);
+				if (e.key === 'ArrowDown') {
+					e.preventDefault();
+					$opts.eq((idx + 1) % $opts.length).focus();
+				} else if (e.key === 'ArrowUp') {
+					e.preventDefault();
+					$opts.eq((idx - 1 + $opts.length) % $opts.length).focus();
+				} else if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					applyLanguage($(this).attr('data-lang'));
+					closeLangMenu(true);
+				} else if (e.key === 'Escape') {
+					e.preventDefault();
+					closeLangMenu(true);
+				} else if (e.key === 'Tab') {
+					closeLangMenu(false);
+				}
+			});
+			$(document).click(function(e){
+				if (!$(e.target).closest('#langSwitcher').length) {
+					closeLangMenu(false);
+				}
+			});
+			$('#swfContainer').on('load', function(){
+				if (this.contentWindow) {
+					try {
+						this.contentWindow.postMessage({ type: 'nitrome:set-lang', lang: current_lang }, '*');
+						var skinMeta = (current_skin_key && window.NITROME_SKINS && window.NITROME_SKINS[current_skin_key]) || null;
+						this.contentWindow.postMessage({ type: 'nitrome:set-skin', meta: skinMeta }, '*');
+					} catch (e) {}
+				}
+			});
+			// seleccionar tema guardado o aleatorio (de los originales) al cargar la página:
+			var savedSkin = null;
+			try { savedSkin = window.localStorage.getItem('nitrome_skin'); } catch (e) {}
+			if (savedSkin && window.NITROME_SKINS && window.NITROME_SKINS[savedSkin]) {
+				applySkin(savedSkin);
+			} else {
+				var $origSkins = $('#selectSkin li.skin-item').filter(function(){
+					var k = $(this).attr('data-skin');
+					return window.NITROME_SKINS && window.NITROME_SKINS[k] && window.NITROME_SKINS[k].mode === 'original';
+				});
+				if (!$origSkins.length) $origSkins = $('#selectSkin li.skin-item');
+				var skin_random = Math.floor(Math.random() * $origSkins.length);
+				applySkin($origSkins.eq(skin_random).attr('data-skin'));
+			}
+			// eventos de los botones del panel:
+			$('#buttonHome').click(function(){
+				if (parseInt($('#panelLeft').css('left'), 10) >= 0) {
+					stripAnimateOut($('#panelLeft'));
+				}
+				highlightButton();
+				window_mode = 'home';
+				syncTitles();
+				swfSelector(550, 400, '00-instructions.html?lang=' + current_lang, 'swf/');
+			});
+			$('#buttonGame').click(function(){
+				panel_mode = 'play';
+				stripAnimateIn($('#panelLeft'));
+				highlightButton($(this));
+				$('#gameSearchBar').css('display', 'flex');
+				$('#selectSwfWrap').show();
+				filterGames();
+				$('#selectSkin').hide();
+				$('#selectNeutronized').hide();
+				$('#selectHelp').hide();
+			});
+			$('#buttonRipped').click(function(){
+				panel_mode = 'ripped';
+				stripAnimateIn($('#panelLeft'));
+				highlightButton($(this));
+				$('#gameSearchBar').css('display', 'flex');
+				$('#selectSwfWrap').show();
+				filterGames();
+				$('#selectSkin').hide();
+				$('#selectNeutronized').hide();
+				$('#selectHelp').hide();
+				openRippedView(last_game_rel, last_game_title);
+			});
+			$('#buttonSkin').click(function(){
+				stripAnimateIn($('#panelLeft'));
+				highlightButton($(this));
+				$('#gameSearchBar').hide();
+				$('#gameSearchEmpty').hide();
+				$('#selectSwfWrap').hide();
+				$('#selectSkin').show();
+				$('#selectNeutronized').hide();
+				$('#selectHelp').hide();
+			});
+			$('#buttonNeutronized').click(function(){
+				stripAnimateIn($('#panelLeft'));
+				highlightButton($(this));
+				$('#gameSearchBar').hide();
+				$('#gameSearchEmpty').hide();
+				$('#selectSwfWrap').hide();
+				$('#selectSkin').hide();
+				$('#selectNeutronized').show();
+				$('#selectHelp').hide();
+			});
+			$('#buttonHelp').click(function(){
+				stripAnimateIn($('#panelLeft'));
+				highlightButton($(this));
+				$('#gameSearchBar').hide();
+				$('#gameSearchEmpty').hide();
+				$('#selectSwfWrap').hide();
+				$('#selectSkin').hide();
+				$('#selectNeutronized').hide();
+				$('#selectHelp').show();
+			});
+			// eventos del buscador:
+			$('#gameSearchInput').on('input', function(){
+				filterGames();
+			}).on('keydown', function(e){
+				if (e.key === 'Escape') {
+					e.preventDefault();
+					$(this).val('');
+					filterGames();
+				} else if (e.key === 'Enter') {
+					e.preventDefault();
+					var $first = $('#selectSwf li:visible').first();
+					if ($first.length) {
+						$first.trigger('click');
+					}
+				}
+			});
+			$('#gameSearchClear').click(function(){
+				$('#gameSearchInput').val('').focus();
+				filterGames();
+			});
+			$('#gameSearchBtn').click(function(){
+				$('#gameSearchInput').focus();
+				filterGames();
+			});
+			$('#panelLeft').mouseenter(function(){
+				// retraer panel:
+				}).mouseleave(function(){
+					if (document.activeElement && document.activeElement.id === 'gameSearchInput') {
+						return;
+					}
+					if(parseInt($('#panelLeft').css('left')) >= 0){
+						stripAnimateOut($('#panelLeft'));
+						highlightButton();
+					}
+				}
+			);
+			// eventos de selección de juego y tema:
+			$('#selectSwf li').click(function(){
+				var option_array = $(this).attr('data-swf').split(',');
+				var gameTitle = $(this).find('h3').text();
+				last_game_rel = option_array[2];
+				last_game_title = gameTitle;
+				highlightSelected($(this));
+				if (panel_mode === 'ripped') {
+					openRippedView(option_array[2], gameTitle);
+				} else {
+					window_mode = 'game';
+					syncTitles();
+					swfSelector(option_array[0], option_array[1], option_array[2], 'swf/');
+				}
+			});
+			$('#selectSkin li.skin-item').click(function(){
+				applySkin($(this).attr('data-skin'));
+			});
+			$('#selectNeutronized li').click(function(){
+				var option_array = $(this).attr('data-swf').split(',');
+				swfSelector(option_array[0], option_array[1], option_array[2], 'neutronized/swf/');
+				highlightSelected($(this));
+			});
+			// botón de pantalla completa y salida con Esc:
+			$('#buttonFullscreen').click(function(){
+				enterFullscreen();
+			});
+			document.addEventListener('fullscreenchange', function(){
+				if (!document.fullscreenElement && is_fullscreen) {
+					exitFullscreen();
+				}
+			});
+			window.addEventListener('keydown', function(e){
+				if (e.key === 'Escape' && is_fullscreen) {
+					exitFullscreen();
+				}
+			}, true);
+			window.addEventListener('message', function(e){
+				if (e.data === 'nitrome:exit-fullscreen' && is_fullscreen) {
+					exitFullscreen();
+				}
+			});
+			// integración con jScrollPane:
+			$('#selectSwf').jScrollPane({
+					autoReinitialise: true,
+					animateScroll: true,
+					mouseWheelSpeed: 50
+			});
+			$('#selectSkin').jScrollPane({
+					autoReinitialise: true,
+					animateScroll: true,
+					mouseWheelSpeed: 50
+			});
+			$('#selectNeutronized').jScrollPane({
+					autoReinitialise: true,
+					animateScroll: true,
+					mouseWheelSpeed: 50
+			});
+		});
+	</script>
+</head>
+<body>
+<div id="langSwitcher">
+	<button id="langToggle" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" aria-label="Cambiar idioma">
+		<span class="lang-toggle-main">
+			<span id="langCurrentFlag" class="lang-flag flag-es" aria-hidden="true"></span>
+			<img id="langCurrentLabelImg" class="lang-label-img" alt="" aria-hidden="true" />
+			<span id="langCurrentLabel" class="sr-only">Español</span>
+		</span>
+		<span class="lang-toggle-arrow" aria-hidden="true"></span>
+	</button>
+	<ul id="langMenu" role="listbox">
+		<li class="lang-option" role="option" tabindex="-1" aria-selected="true" data-lang="es">
+			<span class="lang-flag flag-es" aria-hidden="true"></span>
+			<img class="lang-label-img" data-label-lang="es" alt="" aria-hidden="true" />
+			<span class="sr-only">Español</span>
+			<span class="lang-check" aria-hidden="true"></span>
+		</li>
+		<li class="lang-option" role="option" tabindex="-1" aria-selected="false" data-lang="en">
+			<span class="lang-flag flag-en" aria-hidden="true"></span>
+			<img class="lang-label-img" data-label-lang="en" alt="" aria-hidden="true" />
+			<span class="sr-only">English</span>
+			<span class="lang-check" aria-hidden="true"></span>
+		</li>
+		<li class="lang-option" role="option" tabindex="-1" aria-selected="false" data-lang="ru">
+			<span class="lang-flag flag-ru" aria-hidden="true"></span>
+			<img class="lang-label-img" data-label-lang="ru" alt="" aria-hidden="true" />
+			<span class="sr-only">Русский</span>
+			<span class="lang-check" aria-hidden="true"></span>
+		</li>
+	</ul>
+</div>
+<div id="logo">
+	<img src="img/nitrome_logo.png" alt="Nitrome Archive Collection" />
+</div>
+<div id="panelLeft">
+	<div id="panelButtons">
+		<img id="buttonHome" src="img/button_home.png" alt="INICIO" title="Inicio" />
+		<div class="panelButtonsDivider"></div>
+		<img id="buttonGame" src="img/button_games.png" alt="JUEGOS" />
+		<div class="panelButtonsDivider"></div>
+		<img id="buttonSkin" src="img/button_skins.png" alt="TEMAS" />
+		<div class="panelButtonsDivider"></div>
+		<img id="buttonRipped" src="img/button_ripped.png" alt="EXTRA" title="Extra (sprites y música)" />
+		<div id="buttonHelp">
+			¿El juego no funciona?
+		</div>
+	</div>
+	<div id="panelDrawerBody">
+	<div id="gameSearchBar">
+		<div class="search-field-wrap">
+			<input id="gameSearchInput" type="text" placeholder="¡Buscar!" autocomplete="off" spellcheck="false" />
+			<button id="gameSearchClear" type="button" title="Limpiar búsqueda">&#10005;</button>
+		</div>
+		<button id="gameSearchBtn" type="button" aria-label="¡Buscar!" title="¡Buscar!">
+			<img src="img/search_magnifier.png" alt="" />
+		</button>
+	</div>
+	<div id="selectSwfWrap">
+	<div id="gameSearchEmpty">No se encontraron juegos.</div>
+	<ul id="selectSwf">
+		<!-- lista de juegos: -->
+		<li data-swf="550,400,aquanaut.swf">
+			<img src="img/ico/ico_aquanaut.png" alt="aquanaut" />
+			<h3>Aquanaut</h3>
+			Explora las profundidades evitando la fauna marina mientras buscas tesoros hundidos.
+		</li>
+		<li data-swf="550,550,avalanche/avalanche.swf">
+			<img src="img/ico/ico_avalanche.png" alt="avalanche" />
+			<h3>Avalanche</h3>
+			¡Caos cuesta abajo! Esquiva obstáculos y mantente por delante de la avalancha.
+		</li>
+		<li data-swf="550,550,badicecream/badicecream.swf">
+			<img src="img/ico/ico_badicecream.png" alt="badicecream" />
+			<h3>Bad Ice-Cream</h3>
+			¡Crea muros de hielo para bloquear enemigos en este arcade para dos jugadores!
+		</li>
+		<li data-swf="550,550,badicecream2/badicecream2.swf">
+			<img src="img/ico/ico_badicecream2.png" alt="badicecream2" />
+			<h3>Bad Ice-Cream 2</h3>
+			¡Secuela de nuestro popular juego multijugador lleno de acción!
+		</li>
+		<li data-swf="550,400,bcbowcontest.swf">
+			<img src="img/ico/ico_bcbowcontest.png" alt="bcbowcontest" />
+			<h3>B.C.Bow Contest</h3>
+			¡Enfréntate a cavernícolas rivales en este duelo de tiro con arco para dos jugadores!
+		</li>
+		<li data-swf="550,400,blastrpg.swf">
+			<img src="img/ico/ico_blastrpg.png" alt="blastrpg" />
+			<h3>Blast RPG</h3>
+			Habilidades de RPG reducidas a lo esencial en este juego de cañones y distancia.
+		</li>
+		<li data-swf="550,550,bomba.swf">
+			<img src="img/ico/ico_bomba.png" alt="bomba" />
+			<h3>Bomba</h3>
+			¡Un juego de esquivar con el ratón diferente! Terreno deformable y potenciadores.
+		</li>
+		<li data-swf="550,550,bullethead.swf">
+			<img src="img/ico/ico_bullethead.png" alt="bullethead" />
+			<h3>Bullethead</h3>
+			¡Defensa alienígena cooperativa con montones de enemigos y balas!
+		</li>
+		<li data-swf="550,550,calamari/calamari.swf">
+			<img src="img/ico/ico_calamari.png" alt="calamari" />
+			<h3>Calamari</h3>
+			¡Consigue la mejor puntuación en este juego de supervivencia de calamares para dos!
+		</li>
+		<li data-swf="550,400,canary.swf">
+			<img src="img/ico/ico_canary.png" alt="canary" />
+			<h3>Canary</h3>
+			Explora las minas usando tu cañón láser para abrirte paso entre las rocas.
+		</li>
+		<li data-swf="550,400,canopy.swf">
+			<img src="img/ico/ico_canopy.png" alt="canopy" />
+			<h3>Canopy</h3>
+			¡Trepa y balancéate por los niveles evitando a los monstruos locos!
+		</li>
+		<li data-swf="550,550,castlecorp/castlecorp.swf">
+			<img src="img/ico/ico_castlecorp.png" alt="castlecorp" />
+			<h3>Castle Corp</h3>
+			¡Usa el arsenal de tu castillo para derrotar a la empresa rival y ganar!
+		</li>
+		<li data-swf="550,400,cavechaos.swf">
+			<img src="img/ico/ico_cavechaos.png" alt="cavechaos" />
+			<h3>Cave Chaos</h3>
+			Aventura para dos jugadores a través de una inestable red de cuevas.
+		</li>
+		<li data-swf="550,400,cavechaos2.swf">
+			<img src="img/ico/ico_cavechaos2.png" alt="cavechaos2" />
+			<h3>Cave Chaos 2</h3>
+			¡Escapa de las cuevas en la segunda entrega de la serie Cave Chaos!
+		</li>
+		<li data-swf="550,400,cheesedreams.swf">
+			<img src="img/ico/ico_cheesedreams.png" alt="cheesedreams" />
+			<h3>Cheese Dreams</h3>
+			¡Ratones espaciales han secuestrado la luna! Hazla rebotar fuera de su nave.
+		</li>
+		<li data-swf="550,550,cheesedreamsdemo.swf">
+			<img src="img/ico/ico_cheesedreamsdemo.png" alt="cheesedreamsdemo" />
+			<h3>Cheese Dreams Demo</h3>
+			Demo de la esperada continuación del juego Cheese Dreams.
+		</li>
+		<li data-swf="550,400,chickflick.swf">
+			<img src="img/ico/ico_chickflick.png" alt="chickflick" />
+			<h3>Chick Flick</h3>
+			Usa tu cama elástica para hacer rebotar a los pollitos de vuelta al nido.
+		</li>
+		<li data-swf="550,550,chisel.swf">
+			<img src="img/ico/ico_chisel.png" alt="chisel" />
+			<h3>Chisel</h3>
+			Excava túneles bajo tierra para reducir los planetas al tamaño indicado.
+		</li>
+		<li data-swf="550,550,chisel2.swf">
+			<img src="img/ico/ico_chisel2.png" alt="chisel2" />
+			<h3>Chisel 2</h3>
+			Secuela de excavación planetaria, ¡ahora con propulsor para dar saltos cohete!
+		</li>
+		<li data-swf="550,550,coldstorage/coldstorage.swf">
+			<img src="img/ico/ico_coldstorage.png" alt="coldstorage" />
+			<h3>Cold Storage</h3>
+			Escapa de la despensa del gigante en este juego de acción acrobática.
+		</li>
+		<li data-swf="550,550,cosmiccannon.swf">
+			<img src="img/ico/ico_cosmiccannon.png" alt="cosmiccannon" />
+			<h3>Cosmic Cannon</h3>
+			Mantén una bola en el aire el mayor tiempo posible disparándole otras bolas.
+		</li>
+		<li data-swf="550,550,dangle/dangle.swf">
+			<img src="img/ico/ico_dangle.png" alt="dangle" />
+			<h3>Dangle</h3>
+			Estira tu hilo y balancéate alrededor de los obstáculos para llegar a cada piso.
+		</li>
+		<li data-swf="550,400,dirkvalentine/dirkvalentine.swf">
+			<img src="img/ico/ico_dirkvalentine.png" alt="dirkvalentine" />
+			<h3>Dirk Valentine</h3>
+			Usa tu cañón de cadenas para crear plataformas en este mundo steampunk.
+		</li>
+		<li data-swf="550,550,doghouse/doghouse.swf">
+			<img src="img/ico/ico_doghouse.png" alt="doghouse" />
+			<h3>Dog House</h3>
+			Desliza las habitaciones en su sitio y guía al perro hasta su cena.
+		</li>
+		<li data-swf="550,400,doubleedged.swf">
+			<img src="img/ico/ico_doubleedged.png" alt="doubleedged" />
+			<h3>Double Edged</h3>
+			Beat 'em up cooperativo en la antigua Grecia con enormes jefes mitológicos.
+		</li>
+		<li data-swf="550,550,droplets/droplets.swf">
+			<img src="img/ico/ico_droplets.png" alt="droplets" />
+			<h3>Droplets</h3>
+			Lanza las gotas en espiral hacia zonas de puntuación alta para desbloquear retos.
+		</li>
+		<li data-swf="550,550,enemy585.swf">
+			<img src="img/ico/ico_enemy585.png" alt="enemy585" />
+			<h3>Enemy 585</h3>
+			¡Salva al secuaz de su bucle de IA usando piezas clásicas de plataformas!
+		</li>
+		<li data-swf="550,550,fatcat/fatcat.swf">
+			<img src="img/ico/ico_fatcat.png" alt="fatcat" />
+			<h3>Fat Cat</h3>
+			Juega como el búho y el gato en este frenético juego de puzles y disparos.
+		</li>
+		<li data-swf="550,400,faultline.swf">
+			<img src="img/ico/ico_faultline.png" alt="faultline" />
+			<h3>Fault Line</h3>
+			¡Pliega el espacio para eliminar muros y huecos en esta aventura única!
+		</li>
+		<li data-swf="550,400,feedme.swf">
+			<img src="img/ico/ico_feedme.png" alt="feedme" />
+			<h3>Feed Me</h3>
+			Muerde el escenario y arrástrate a través del invernadero.
+		</li>
+		<li data-swf="550,400,finalninja/finalninja.swf">
+			<img src="img/ico/ico_finalninja.png" alt="finalninja" />
+			<h3>Final Ninja</h3>
+			Usa tu cuerda ninja y tu camuflaje para acabar con tu antiguo jefe.
+		</li>
+		<li data-swf="550,400,finalninjazero/finalninjazero.swf">
+			<img src="img/ico/ico_finalninjazero.png" alt="finalninjazero" />
+			<h3>Final Ninja Zero</h3>
+			Precuela cargada de adrenalina de la serie de ninjas con gancho.
+		</li>
+		<li data-swf="550,400,flashcat.swf">
+			<img src="img/ico/ico_flashcat.png" alt="flashcat" />
+			<h3>Flash Cat</h3>
+			Ábrete paso con tu felino por circuitos llenos de trampas en una nave con patas.
+		</li>
+		<li data-swf="640,480,flightless/flightless.swf">
+			<img src="img/ico/ico_flightless.png" alt="flightless" />
+			<h3>Flightless Demo</h3>
+			¡Prueba esta demo del que será nuestro primer juego en Steam!
+		</li>
+		<li data-swf="550,400,flipside/flipside.swf">
+			<img src="img/ico/ico_flipside.png" alt="flipside" />
+			<h3>Flipside</h3>
+			Juego de carreras lateral para dos jugadores con agarre que desafía la gravedad.
+		</li>
+		<li data-swf="550,400,frostbite/frostbite.swf">
+			<img src="img/ico/ico_frostbite.png" alt="frostbite" />
+			<h3>Frost Bite</h3>
+			Usa tu gancho para escalar cada montaña. ¡Cuidado con las bestias de nieve!
+		</li>
+		<li data-swf="550,400,frostbite2.swf">
+			<img src="img/ico/ico_frostbite2.png" alt="frostbite2" />
+			<h3>Frost Bite 2</h3>
+			Continuación de escalada en montaña, ¡esta vez con cuevas!
+		</li>
+		<li data-swf="550,400,giftwrapped.swf">
+			<img src="img/ico/ico_giftwrapped.png" alt="giftwrapped" />
+			<h3>Gift Wrapped</h3>
+			Encuentra tu regalo elegido entre una montaña de paquetes en este pasatiempo.
+		</li>
+		<li data-swf="550,400,glassworks/glassworks.swf">
+			<img src="img/ico/ico_glassworks.png" alt="glassworks" />
+			<h3>Glass Works</h3>
+			Escala ambos lados del cristal para abrirte camino por la fábrica de vidrio.
+		</li>
+		<li data-swf="550,550,gogoufo.swf">
+			<img src="img/ico/ico_gogoufo.png" alt="gogoufo" />
+			<h3>Go Go Ufo</h3>
+			Carreras para cuatro jugadores con pequeños ovnis competidores.
+		</li>
+		<li data-swf="550,550,graveyardshift/graveyardshift.swf">
+			<img src="img/ico/ico_graveyardshift.png" alt="graveyardshift" />
+			<h3>Graveyard Shift</h3>
+			¡La versión de Nitrome de los shooters de pistola de luz con escudo incluido!
+		</li>
+		<li data-swf="550,550,gunbrick.swf">
+			<img src="img/ico/ico_gunbrick.png" alt="gunbrick" />
+			<h3>Gunbrick</h3>
+			¡Dispara y rueda hacia la victoria en este juego de íconos!
+		</li>
+		<li data-swf="550,400,headcase/headcase.swf">
+			<img src="img/ico/ico_headcase.png" alt="headcase" />
+			<h3>Headcase</h3>
+			Camina por las superficies y usa la cabeza para alcanzar la meta.
+		</li>
+		<li data-swf="550,400,hotair/hotair.swf">
+			<img src="img/ico/ico_hotair.png" alt="hotair" />
+			<h3>Hot Air</h3>
+			Usa tu ventilador para guiar un globo a salvo por escenarios llenos de trampas.
+		</li>
+		<li data-swf="550,400,hotair2/hotair2.swf">
+			<img src="img/ico/ico_hotair2.png" alt="hotair2" />
+			<h3>Hot Air 2</h3>
+			Secuela del clásico de soplar el globo. ¡Jefes y sorpresas a montones!
+		</li>
+		<li data-swf="550,550,hotairjr/hotairjr.swf">
+			<img src="img/ico/ico_hotairjr.png" alt="hotairjr" />
+			<h3>Hot Air Jr</h3>
+			¡Ayuda a Hot Air Jr a encontrar a su perro perdido evitando los peligros!
+		</li>
+		<li data-swf="550,550,hotairjrdemo.swf">
+			<img src="img/ico/ico_hotairjrdemo.png" alt="hotairjrdemo" />
+			<h3>Hot Air Jr Demo</h3>
+			¡Demo de nuestro próximo juego Hot Air Jr!
+		</li>
+		<li data-swf="550,550,icebeak.swf">
+			<img src="img/ico/ico_icebeak.png" alt="icebeak" />
+			<h3>Ice Beak</h3>
+			¡Congela monstruos en llamas y rompe puzles en este juego de íconos!
+		</li>
+		<li data-swf="550,400,icebreaker.swf">
+			<img src="img/ico/ico_icebreaker.png" alt="icebreaker" />
+			<h3>Icebreaker</h3>
+			Corta el hielo para llevar a nuestro clan nórdico de vuelta a su drakkar.
+		</li>
+		<li data-swf="550,400,icebreakergathering.swf">
+			<img src="img/ico/ico_icebreakergathering.png" alt="icebreakergathering" />
+			<h3>Icebreaker Gathering</h3>
+			¡Ayuda a los clanes en la tercera entrega de nuestra querida saga de hielo!
+		</li>
+		<li data-swf="550,400,icebreakerredclan.swf">
+			<img src="img/ico/ico_icebreakerredclan.png" alt="icebreakerredclan" />
+			<h3>Icebreaker Red Clan</h3>
+			Continuación del clásico puzle de cortar hielo, ahora con más funciones.
+		</li>
+		<li data-swf="550,400,jackfrost/jackfrost.swf">
+			<img src="img/ico/ico_jackfrost.png" alt="jackfrost" />
+			<h3>Jack Frost</h3>
+			¡Tú y tu compañero pueden convertir el mundo en un paraíso invernal!
+		</li>
+		<li data-swf="550,550,jjjump.swf">
+			<img src="img/ico/ico_jjjump.png" alt="jjjump" />
+			<h3>J-J-Jump</h3>
+			Usa tus poderes de supersalto para escapar de la inundación en esta miniaventura.
+		</li>
+		<li data-swf="550,550,knighttrap.swf">
+			<img src="img/ico/ico_knighttrap.png" alt="knighttrap" />
+			<h3>Knight Trap</h3>
+			Lleva a tus caballeros por cada nivel cuidando de no activar las trampas.
+		</li>
+		<li data-swf="550,400,knuckleheads/knuckleheads.swf">
+			<img src="img/ico/ico_knuckleheads.png" alt="knuckleheads" />
+			<h3>Knuckleheads</h3>
+			Juega como dos cabezas furiosas unidas entre sí en este singular juego de acción.
+		</li>
+		<li data-swf="550,550,lockehorn.swf">
+			<img src="img/ico/ico_lockehorn.png" alt="lockehorn" />
+			<h3>Lockehorn</h3>
+			¡Salva a tu tribu de la gran helada o reta a un amigo en batalla!
+		</li>
+		<li data-swf="550,400,magictouch.swf">
+			<img src="img/ico/ico_magictouch.png" alt="magictouch" />
+			<h3>Magic Touch</h3>
+			Dibuja los símbolos para reventar los globos y detener a los caballeros.
+		</li>
+		<li data-swf="550,400,magneboy/magneboy.swf">
+			<img src="img/ico/ico_magneboy.png" alt="magneboy" />
+			<h3>Magneboy</h3>
+			Usa el poder del magnetismo para empujar y atraer plataformas hacia la salida.
+		</li>
+		<li data-swf="550,400,malletmania/malletmania.swf">
+			<img src="img/ico/ico_malletmania.png" alt="malletmania" />
+			<h3>Mallet Mania</h3>
+			Caos multijugador a golpes de mazo en este alocado deporte retorcido.
+		</li>
+		<li data-swf="550,550,megamash.swf">
+			<img src="img/ico/ico_megamash.png" alt="megamash" />
+			<h3>Mega Mash</h3>
+			¡Guía a nuestros 7 héroes por los peligros de este cartucho corrupto!
+		</li>
+		<li data-swf="550,550,mirrorimage/mirrorimage.swf">
+			<img src="img/ico/ico_mirrorimage.png" alt="mirrorimage" />
+			<h3>Mirror Image</h3>
+			Usa tus poderes de reflejo para cruzar el escenario y llegar a la meta.
+		</li>
+		<li data-swf="550,400,mutiny/mutiny.swf">
+			<img src="img/ico/ico_mutiny.png" alt="mutiny" />
+			<h3>Mutiny</h3>
+			Combate entre piratas con todo tipo de armas en este duelo táctico para dos.
+		</li>
+		<li data-swf="550,400,nanobots/nanobots.swf">
+			<img src="img/ico/ico_nanobots.png" alt="nanobots" />
+			<h3>Nanobots</h3>
+			Usa tres tipos de armas para acabar con hordas de enemigos microscópicos.
+		</li>
+		<li data-swf="550,550,nebula/nebula.swf">
+			<img src="img/ico/ico_nebula.png" alt="nebula" />
+			<h3>Nebula</h3>
+			Redirige a la pequeña estrella cósmica a través del espacio profundo.
+		</li>
+		<li data-swf="550,550,nitromemustdie.swf">
+			<img src="img/ico/ico_nitromemustdie.png" alt="nitromemustdie" />
+			<h3>Nitrome Must Die</h3>
+			¡Ábrete paso a tiros en las Torres Nitrome en este frenético shooter para dos!
+		</li>
+		<li data-swf="550,550,numbskull/numbskull.swf">
+			<img src="img/ico/ico_numbskull.png" alt="numbskull" />
+			<h3>Numbskull</h3>
+			Gira partes del suelo para hacer rodar la calavera hasta el resto de su cuerpo.
+		</li>
+		<li data-swf="550,400,offtherails/offtherails.swf">
+			<img src="img/ico/ico_offtherails.png" alt="offtherails" />
+			<h3>Off The Rails</h3>
+			Machaca los botones para impulsar tu vagoneta por peligrosas vías férreas.
+		</li>
+		<li data-swf="550,550,officetrap.swf">
+			<img src="img/ico/ico_officetrap.png" alt="officetrap" />
+			<h3>Office Trap</h3>
+			Evita los peligros diarios de la oficina para conseguir un buen puesto en CORP INC.
+		</li>
+		<li data-swf="550,400,onekey/onekey.swf">
+			<img src="img/ico/ico_onekey.png" alt="onekey" />
+			<h3>Onekey</h3>
+			Usando una sola tecla para activar el escenario, guía al indígena a salvo.
+		</li>
+		<li data-swf="550,400,parasite/parasite.swf">
+			<img src="img/ico/ico_parasite.png" alt="parasite" />
+			<h3>Parasite</h3>
+			¡Tú eres el parásito! Infecta a tus víctimas y usa sus poderes.
+		</li>
+		<li data-swf="550,400,pestcontrol.swf">
+			<img src="img/ico/ico_pestcontrol.png" alt="pestcontrol" />
+			<h3>Pest Control</h3>
+			Extermina las plagas en varios desafíos usando tu confiable matamoscas.
+		</li>
+		<li data-swf="550,400,pixelpop/pixelpop.swf">
+			<img src="img/ico/ico_pixelpop.png" alt="pixelpop" />
+			<h3>Pixel Pop</h3>
+			¡Corta sandías, aplasta soldados y haz ruidos de animales al ritmo de la música!
+		</li>
+		<li data-swf="550,550,plunger/plunger.swf">
+			<img src="img/ico/ico_plunger.png" alt="plunger" />
+			<h3>Plunger</h3>
+			¡Ábrete paso a golpe de desatascador en este juego de puzles y acción!
+		</li>
+		<li data-swf="550,550,powerup/powerup.swf">
+			<img src="img/ico/ico_powerup.png" alt="powerup" />
+			<h3>Powerup</h3>
+			Conecta bloques metálicos para transferir energía entre transformadores.
+		</li>
+		<li data-swf="550,550,rainbogeddon.swf">
+			<img src="img/ico/ico_rainbogeddon.png" alt="rainbogeddon" />
+			<h3>Rainbogeddon</h3>
+			¡Laberintos multijugador psicodélicos comiendo píxeles y usando potenciadores!
+		</li>
+		<li data-swf="550,550,ribbit.swf">
+			<img src="img/ico/ico_ribbit.png" alt="ribbit" />
+			<h3>Ribbit</h3>
+			¿Qué pasa si juntas un conejo y una rana? ¡Pura acción de rebotes!
+		</li>
+		<li data-swf="550,550,rockitty/rockitty.swf">
+			<img src="img/ico/ico_rockitty.png" alt="rockitty" />
+			<h3>Rockitty</h3>
+			¡Domina el arte del rebote para volver a tu nave espacial, miau!
+		</li>
+		<li data-swf="550,550,rolypoly.swf">
+			<img src="img/ico/ico_rolypoly.png" alt="rolypoly" />
+			<h3>Roly Poly</h3>
+			Gira el mundo para hacer rodar a nuestro héroe hasta el final de cada laberinto.
+		</li>
+		<li data-swf="550,550,rubbletroublemoscow.swf">
+			<img src="img/ico/ico_rubbletroublemoscow.png" alt="rubbletroublemoscow" />
+			<h3>Rubble Trouble Moscow</h3>
+			¡Demuele con nuevas herramientas y evita los peligros en la nevada Moscú!
+		</li>
+		<li data-swf="550,550,rubbletrouble.swf">
+			<img src="img/ico/ico_rubbletrouble.png" alt="rubbletrouble" />
+			<h3>Rubble Trouble NY</h3>
+			Derriba edificios de Nueva York usando una gran variedad de herramientas.
+		</li>
+		<li data-swf="550,550,rubbletroubletokyo/rubbletroubletokyo.swf">
+			<img src="img/ico/ico_rubbletroubletokyo.png" alt="rubbletroubletokyo" />
+			<h3>Rubble Trouble Tokyo</h3>
+			¡Demuele edificios con cuidado y nuevas herramientas en esta secuela en Tokio!
+		</li>
+		<li data-swf="550,550,rush.swf">
+			<img src="img/ico/ico_rush.png" alt="rush" />
+			<h3>Rush</h3>
+			¡Carreras de plataformas de un botón para cuatro con inversión de gravedad!
+		</li>
+		<li data-swf="550,400,rustyard.swf">
+			<img src="img/ico/ico_rustyard.png" alt="rustyard" />
+			<h3>Rustyard</h3>
+			Ayuda al robot a cruzar el desguace interactuando con el entorno.
+		</li>
+		<li data-swf="550,400,sandman.swf">
+			<img src="img/ico/ico_sandman.png" alt="sandman" />
+			<h3>Sandman</h3>
+			Vierte arena para crear montículos y tapar huecos para salvar a los sonámbulos.
+		</li>
+		<li data-swf="550,400,scribble/scribble.swf">
+			<img src="img/ico/ico_scribble.png" alt="scribble" />
+			<h3>Scribble</h3>
+			Usa tu tinta para dibujar puentes, muros y mucho más para salvar a las manchas.
+		</li>
+		<li data-swf="550,550,sillysausage.swf">
+			<img src="img/ico/ico_sillysausage.png" alt="sillysausage" />
+			<h3>Silly Sausage</h3>
+			Usa tu ingenio para llevar a este adorable perro elástico hasta la meta.
+		</li>
+		<li data-swf="550,550,skyserpents.swf">
+			<img src="img/ico/ico_skyserpents.png" alt="skyserpents" />
+			<h3>Sky Serpents</h3>
+			¡Derrota a una serie de serpientes celestes para superar el legado de tu padre!
+		</li>
+		<li data-swf="550,400,skywire/skywire.swf">
+			<img src="img/ico/ico_skywire.png" alt="skywire" />
+			<h3>Skywire</h3>
+			Guía a los pasajeros por el teleférico evitando juguetes fuera de control.
+		</li>
+		<li data-swf="550,400,skywire2.swf">
+			<img src="img/ico/ico_skywire2.png" alt="skywire2" />
+			<h3>Skywire 2</h3>
+			¡Épica secuela del clásico sobre rieles! Jefes y carreras para dos jugadores.
+		</li>
+		<li data-swf="550,400,skywirevip.swf">
+			<img src="img/ico/ico_skywirevip.png" alt="skywirevip" />
+			<h3>Skywire VIP</h3>
+			¡Adivina las celebridades del teleférico en este spin-off de la serie Skywire!
+		</li>
+		<li data-swf="550,400,skywirevipextended.swf">
+			<img src="img/ico/ico_skywirevipextended.png" alt="skywirevipextended" />
+			<h3>Skywire VIP Extended</h3>
+			¡Edición creada junto a los fans de Skywire VIP con personajes totalmente nuevos!
+		</li>
+		<li data-swf="550,400,skywirevipshuffle.swf">
+			<img src="img/ico/ico_skywirevipshuffle.png" alt="skywirevipshuffle" />
+			<h3>Skywire VIP Shuffle</h3>
+			Adivina quiénes son los personajes mezclados en esta edición aleatoria VIP.
+		</li>
+		<li data-swf="550,400,smallfry/smallfry.swf">
+			<img src="img/ico/ico_smallfry.png" alt="smallfry" />
+			<h3>Small Fry</h3>
+			Usa las habilidades de cuatro pececillos para averiguar cómo devolverlos a salvo.
+		</li>
+		<li data-swf="550,400,snotput.swf">
+			<img src="img/ico/ico_snotput.png" alt="snotput" />
+			<h3>Snot Put</h3>
+			¡Saca, lame y lanza para llegar lo más lejos posible en este loco desafío!
+		</li>
+		<li data-swf="550,400,snowdrift/snowdrift.swf">
+			<img src="img/ico/ico_snowdrift.png" alt="snowdrift" />
+			<h3>Snow Drift</h3>
+			Derriba pingüinos y esquiva enemigos árticos usando tus derrapes en la nieve.
+		</li>
+		<li data-swf="550,400,spacehopper.swf">
+			<img src="img/ico/ico_spacehopper.png" alt="spacehopper" />
+			<h3>Space Hopper</h3>
+			Recorre distintos planetas en esta aventura espacial de gravedad cambiante.
+		</li>
+		<li data-swf="550,400,squaremeal/squaremeal.swf">
+			<img src="img/ico/ico_squaremeal.png" alt="squaremeal" />
+			<h3>Square Meal</h3>
+			Come y escupe bloques, monstruos y comida en esta mazmorra cooperativa.
+		</li>
+		<li data-swf="550,550,squawk.swf">
+			<img src="img/ico/ico_squawk.png" alt="squawk" />
+			<h3>Squawk</h3>
+			Dirige la bola loro usando botones de atracción para conseguir el botín.
+		</li>
+		<li data-swf="550,550,steamlands.swf">
+			<img src="img/ico/ico_steamlands.png" alt="steamlands" />
+			<h3>Steamlands</h3>
+			¡Construye tanques épicos con chatarra para destruir rivales y saquear sus piezas!
+		</li>
+		<li data-swf="550,550,steamlandsplayerpack.swf">
+			<img src="img/ico/ico_steamlandsplayerpack.png" alt="steamlandsplayerpack" />
+			<h3>Steamlands PP</h3>
+			¡Construye tanques épicos y destruye rivales! Ahora con niveles de jugadores.
+		</li>
+		<li data-swf="550,400,stumped.swf">
+			<img src="img/ico/ico_stumped.png" alt="stumped" />
+			<h3>Stumped</h3>
+			¡Avanza a saltos por los laboratorios pudiendo girar solo en una dirección!
+		</li>
+		<li data-swf="550,550,supersnotput/supersnotput.swf">
+			<img src="img/ico/ico_supersnotput.png" alt="supersnotput" />
+			<h3>Super Snotput</h3>
+			¡Saca, pulsa y lanza en esta versión renovada de lanzamiento de mocos!
+		</li>
+		<li data-swf="550,550,superstocktake.swf">
+			<img src="img/ico/ico_superstocktake.png" alt="superstocktake" />
+			<h3>Super Stock Take</h3>
+			¡Guía al chimpancé por este puzle de plataformas para reunir objetos de Nitrome!
+		</li>
+		<li data-swf="550,550,supertreadmill.swf">
+			<img src="img/ico/ico_supertreadmill.png" alt="supertreadmill" />
+			<h3>Super Treadmill</h3>
+			Ayuda a Billy a quemar grasa entrenando en la supercinta de correr del tío Rico.
+		</li>
+		<li data-swf="550,550,swindler.swf">
+			<img src="img/ico/ico_swindler.png" alt="swindler" />
+			<h3>Swindler</h3>
+			¡Cae, enrédate y rueda en esta aventura llena de acción y rompecabezas!
+		</li>
+		<li data-swf="550,550,swindler2/swindler2.swf">
+			<img src="img/ico/ico_swindler2.png" alt="swindler2" />
+			<h3>Swindler 2</h3>
+			Swindler regresa en una aventura de puzles más grande y mejor que nunca.
+		</li>
+		<li data-swf="550,400,tankedup/tankedup.swf">
+			<img src="img/ico/ico_tankedup.png" alt="tankedup" />
+			<h3>Tanked Up</h3>
+			Combina tu puntería y tu conducción para cruzar la línea de meta primero.
+		</li>
+		<li data-swf="550,400,templeglider.swf">
+			<img src="img/ico/ico_templeglider.png" alt="templeglider" />
+			<h3>Temple Glider</h3>
+			Mecánica única de plataformas y vuelo para escapar de tumbas antiguas.
+		</li>
+		<li data-swf="550,550,testsubjectarena.swf">
+			<img src="img/ico/ico_testsubjectarena.png" alt="testsubjectarena" />
+			<h3>Test Subject Arena</h3>
+			¡Derrota a tus rivales en este spin-off para dos jugadores de Test Subject!
+		</li>
+		<li data-swf="550,550,testsubjectblue.swf">
+			<img src="img/ico/ico_testsubjectblue.png" alt="testsubjectblue" />
+			<h3>Test Subject Blue</h3>
+			Realiza una serie de pruebas con portales bajo la mirada del científico.
+		</li>
+		<li data-swf="550,550,testsubjectcomplete.swf">
+			<img src="img/ico/ico_testsubjectcomplete.png" alt="testsubjectcomplete" />
+			<h3>Test Subject Complete</h3>
+			El capítulo final de la saga de plataformas y puzles Test Subject.
+		</li>
+		<li data-swf="550,550,testsubjectgreen.swf">
+			<img src="img/ico/ico_testsubjectgreen.png" alt="testsubjectgreen" />
+			<h3>Test Subject Green</h3>
+			¡El segundo capítulo de Test Subject con nuevas sorpresas en marcha!
+		</li>
+		<li data-swf="550,550,thebucket.swf">
+			<img src="img/ico/ico_thebucket.png" alt="thebucket" />
+			<h3>The Bucket</h3>
+			Usa tu cubo para transportar al mapache por este páramo retro.
+		</li>
+		<li data-swf="550,400,thinice.swf">
+			<img src="img/ico/ico_thinice.png" alt="thinice" />
+			<h3>Thin Ice</h3>
+			Corta el hielo patinando para hundir a las bestias de nieve.
+		</li>
+		<li data-swf="550,550,tinycastle.swf">
+			<img src="img/ico/ico_tinycastle.png" alt="tinycastle" />
+			<h3>Tiny Castle</h3>
+			Ábrete paso por un nivel cambiante para salvar... ¿a la princesa?
+		</li>
+		<li data-swf="550,400,toxic/toxic.swf">
+			<img src="img/ico/ico_toxic.png" alt="toxic" />
+			<h3>Toxic</h3>
+			Usa bombas para volar el terreno y a los monstruos evitando residuos tóxicos.
+		</li>
+		<li data-swf="550,400,toxic2.swf">
+			<img src="img/ico/ico_toxic2.png" alt="toxic2" />
+			<h3>Toxic 2</h3>
+			¡Explosiva secuela con más jefes, potenciadores, secretos e historia!
+		</li>
+		<li data-swf="550,550,turnament.swf">
+			<img src="img/ico/ico_turnament.png" alt="turnament" />
+			<h3>Turnament</h3>
+			¿Podrás superar las mazmorras en nuestro pequeño juego de puzles por turnos?
+		</li>
+		<li data-swf="550,400,twang/twang.swf">
+			<img src="img/ico/ico_twang.png" alt="twang" />
+			<h3>Twang</h3>
+			Estira el mundo elástico para hacer rodar y lanzar al héroe hasta la bandera.
+		</li>
+		<li data-swf="550,400,twinshot.swf">
+			<img src="img/ico/ico_twinshot.png" alt="twinshot" />
+			<h3>Twin Shot</h3>
+			Juego de acción y arcos para dos jugadores ambientado en una ciudad celeste.
+		</li>
+		<li data-swf="550,400,twinshot2/twinshot2.swf">
+			<img src="img/ico/ico_twinshot2.png" alt="twinshot2" />
+			<h3>Twin Shot 2</h3>
+			¡Secuela cooperativa con más de 150 niveles y paquetes del Bien y del Mal!
+		</li>
+		<li data-swf="550,550,wormfood.swf">
+			<img src="img/ico/ico_wormfood.png" alt="wormfood" />
+			<h3>Worm Food</h3>
+			La tribu siente el temblor bajo sus pies... ¡son comida para el gusano!
+		</li>
+		<li data-swf="550,400,yinyang/yinyang.swf">
+			<img src="img/ico/ico_yinyang.png" alt="yinyang" />
+			<h3>Yin Yang</h3>
+			Usa el espacio negativo para ayudar a nuestro dúo a resolver puzles y salir.
+		</li>
+	</ul>
+	</div>
+	<ul id="selectSkin">
+		<!-- temas originales de Nitrome.123 (formato clásico sin barra de ventana): -->
+		<li class="skin-section-header" data-skin-section="original">Nitrome.123 (proyecto Ruso)</li>
+		<li class="skin-item" data-skin="100game" style="background-image: url(img/skin/100game.png)"><h3>Juego 100</h3></li>
+		<li class="skin-item" data-skin="classic" style="background-image: url(img/skin/classic.png)"><h3>Clásico</h3></li>
+		<li class="skin-item" data-skin="factory" style="background-image: url(img/skin/factory.png)"><h3>Fábrica</h3></li>
+		<li class="skin-item" data-skin="horror" style="background-image: url(img/skin/horror.png)"><h3>Terror</h3></li>
+		<li class="skin-item" data-skin="icetemple" style="background-image: url(img/skin/icetemple.png)"><h3>Templo de Hielo</h3></li>
+		<li class="skin-item" data-skin="nes" style="background-image: url(img/skin/nes.png)"><h3>NES</h3></li>
+		<li class="skin-item" data-skin="nitromev2" style="background-image: url(img/skin/nitromev2.png)"><h3>Nitrome 2.0</h3></li>
+		<li class="skin-item" data-skin="party" style="background-image: url(img/skin/party.png)"><h3>Fiesta</h3></li>
+		<li class="skin-item" data-skin="retro" style="background-image: url(img/skin/retro.png)"><h3>Retro</h3></li>
+		<li class="skin-item" data-skin="snowman" style="background-image: url(img/skin/snowman.png)"><h3>Muñeco de Nieve</h3></li>
+		<li class="skin-item" data-skin="steampunk" style="background-image: url(img/skin/steampunk.png)"><h3>Steampunk</h3></li>
+		<li class="skin-item" data-skin="winter" style="background-image: url(img/skin/winter.png)"><h3>Invierno</h3></li>
+		<li class="skin-item" data-skin="icebreaker" style="background-image: url(img/skin/icebreaker.png)"><h3>Rompehielos</h3></li>
+		<li class="skin-item" data-skin="touchy" style="background-image: url(img/skin/touchy.png)"><h3>Touchy</h3></li>
+		<!-- temas oficiales de Nitrome.com (con barra de ventana estilo Nitrome.com): -->
+		<li class="skin-section-header" data-skin-section="nitrome">Nitrome.com (con ventana)</li>
+		<li class="skin-item" data-skin="nitromeclassics" style="background-image: url(img/skin/nitromeclassics.png)"><h3>Clásicos Nitrome</h3></li>
+		<li class="skin-item" data-skin="superleapdayskin" style="background-image: url(img/skin/superleapdayskin.png)"><h3>Super Leap Day</h3></li>
+		<li class="skin-item" data-skin="thebricks" style="background-image: url(img/skin/thebricks.png)"><h3>Los Ladrillos</h3></li>
+		<li class="skin-item" data-skin="xmas2014skin" style="background-image: url(img/skin/xmas2014skin.png)"><h3>Navidad 2014</h3></li>
+		<li class="skin-item" data-skin="oddletrouble" style="background-image: url(img/skin/oddletrouble.png)"><h3>Oddle Trouble</h3></li>
+		<li class="skin-item" data-skin="nitromejam2014" style="background-image: url(img/skin/nitromejam2014.png)"><h3>Nitrome Jam 2014</h3></li>
+		<li class="skin-item" data-skin="icebreakerupdate" style="background-image: url(img/skin/icebreakerupdate.png)"><h3>Rompehielos 2</h3></li>
+		<li class="skin-item" data-skin="dittoskin" style="background-image: url(img/skin/dittoskin.png)"><h3>Ditto</h3></li>
+		<li class="skin-item" data-skin="avalanche" style="background-image: url(img/skin/avalanche.png)"><h3>Avalancha</h3></li>
+	</ul>
+	<div id="selectHelp">
+		<h3>Instrucciones</h3>
+		<div class="panelButtonsDivider"></div>
+		<h2>1</h2>
+		<p>Haz clic derecho en la ventana del juego que no cargó y selecciona la opción “Configuración global...” (Global Settings...).</p>
+		<h2>2</h2>
+		<p>En el administrador de configuración que se abre, selecciona la pestaña “Avanzado” (Advanced) y haz clic en el botón “Configuración de ubicaciones de confianza...” (Trusted Location Settings).</p>
+		<h2>3</h2>
+		<p>Agrega la carpeta “nitrome.123”.</p>
+		<div class="panelButtonsDivider"></div>
+		<p><em>Debes reiniciar el navegador para que los cambios surtan efecto.</em></p>
+	</div>
+	</div>
+</div>
+<!-- área del juego: -->
+<div id="gameWrapper">
+	<div id="gameWindow">
+		<div id="windowTitleBar">
+			<canvas id="windowTitleCanvas" aria-hidden="true"></canvas>
+			<span id="windowTitleText" class="sr-only">INICIO</span>
+		</div>
+		<img id="buttonFullscreen" src="img/button_fullscreen.png" alt="PANTALLA COMPLETA" title="Pantalla completa (Esc para salir)" />
+		<div id="windowBody">
+			<iframe id="swfContainer" width="550" height="400" frameborder="0" allowfullscreen allow="fullscreen; clipboard-write"></iframe>
+		</div>
+	</div>
+</div>
+<div id="credits">
+	<a href="http://www.nitrome.com">nitrome.com</a> &nbsp;|&nbsp; Nitrome Archive Collection &nbsp;|&nbsp; ver.2026-12-26 &nbsp;|&nbsp; ~tivp &nbsp;
+</div>
+</body>
+</html>

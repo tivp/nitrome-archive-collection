@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<title>Extraídos — Nitrome Archive Collection</title>
+	<style>
+		@font-face {
+			font-family: 'NitromePixel';
+			src: url('../font/PressStart2P.ttf') format('truetype');
+			font-weight: normal;
+			font-style: normal;
+			font-display: swap;
+		}
+		* {
+			box-sizing: border-box;
+		}
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+		html, body {
+			margin: 0;
+			padding: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			background: #141D24;
+			color: #FFF;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+			font-size: 11px;
+			-webkit-user-select: none;
+			user-select: none;
+		}
+		/* Panel principal con marco pixel-art 9-slice */
+		.app {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			height: 100%;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_panel.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+		}
+		/* Utilidad sprite sheet maestra (360x177) */
+		.ui-sp {
+			display: inline-block;
+			background-image: url('../img/ripped_ui_sprites.png');
+			background-repeat: no-repeat;
+			image-rendering: pixelated;
+			flex-shrink: 0;
+		}
+		.sp-play          { width: 14px; height: 14px; background-position: -4px -34px; }
+		.sp-pause         { width: 14px; height: 14px; background-position: -24px -34px; }
+		.sp-next          { width: 14px; height: 14px; background-position: -44px -34px; }
+		.sp-note          { width: 16px; height: 16px; background-position: -64px -34px; }
+		.sp-note-gold     { width: 16px; height: 16px; background-position: -86px -34px; }
+		.sp-list          { width: 16px; height: 14px; background-position: -108px -34px; }
+		.sp-grid          { width: 14px; height: 14px; background-position: -130px -34px; }
+		.sp-download      { width: 14px; height: 14px; background-position: -194px -34px; }
+		.sp-play-tri      { width: 10px; height: 10px; background-position: -214px -34px; }
+		.sp-play-tri-gold { width: 10px; height: 10px; background-position: -230px -34px; }
+		.sp-knob          { width: 10px; height: 14px; background-position: -246px -34px; }
+		.sp-copy          { width: 14px; height: 14px; background-position: -264px -34px; }
+
+		/* Títulos con fuente oficial Nitrome.com (js/nitrome-font.js) */
+		.nitrome-title-canvas {
+			display: block;
+			image-rendering: pixelated;
+		}
+
+		/* Contenedor dividido en 2 paneles: Sprites | Música */
+		.split-panes {
+			display: flex;
+			flex: 1;
+			min-height: 0;
+			min-width: 0;
+			gap: 0;
+		}
+		.pane {
+			flex: 1;
+			min-width: 0;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			padding: 0 3px;
+		}
+		.pane-divider {
+			width: 2px;
+			flex-shrink: 0;
+			margin: 4px 3px;
+			background: linear-gradient(90deg, #141D24 0%, #141D24 50%, #5F7986 50%, #5F7986 100%);
+		}
+
+		/* Cabecera de cada panel */
+		.header {
+			display: flex;
+			align-items: flex-end;
+			justify-content: space-between;
+			padding: 2px 4px 6px;
+			gap: 8px;
+			flex-shrink: 0;
+		}
+		.title-block {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+		}
+		.title-block h1 {
+			margin: 0;
+			line-height: 0;
+		}
+		.subtitle {
+			margin-top: 2px;
+			margin-left: 2px;
+			color: #C7D8E2;
+			font-size: 11px;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.header-controls {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 3px;
+			flex-shrink: 0;
+		}
+		.btn-group {
+			display: flex;
+			gap: 2px;
+		}
+		.px-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 32px;
+			height: 28px;
+			padding: 0;
+			background: transparent;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_btn.png') 8 5 5 5 fill / 8px 5px 5px 5px stretch;
+			image-rendering: pixelated;
+			color: #F4F8FA;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+			font-size: 13px;
+			font-weight: 700;
+			line-height: 1;
+			text-shadow: 1px 1px 0 #141D24;
+			cursor: pointer;
+			flex-shrink: 0;
+		}
+		.px-btn:hover {
+			border-image-source: url('../img/ripped_ui/frame_btn_hover.png');
+		}
+		.px-btn.active,
+		.px-btn:active {
+			border-image-source: url('../img/ripped_ui/frame_btn_active.png');
+		}
+		.px-btn:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+		.px-btn.zip-btn {
+			width: auto;
+			padding: 0 7px;
+			gap: 4px;
+			font-size: 11px;
+		}
+
+		/* Reproductor de música (siempre visible en el panel derecho) */
+		.player-bar {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin: 0 2px 6px;
+			padding: 5px 7px;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_player.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+			flex-shrink: 0;
+		}
+		.player-cover {
+			width: 40px;
+			height: 40px;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 4px solid transparent;
+			border-image: url('../img/ripped_ui/frame_note.png') 4 fill / 4px stretch;
+			image-rendering: pixelated;
+			overflow: hidden;
+			cursor: pointer;
+			background: #1B2730;
+		}
+		.player-cover img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			image-rendering: pixelated;
+			display: block;
+		}
+		.player-cover img[src=""] {
+			display: none;
+		}
+		.player-btns {
+			display: flex;
+			gap: 3px;
+			flex-shrink: 0;
+		}
+		.player-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 30px;
+			padding: 0;
+			background: transparent;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_btn.png') 8 5 5 5 fill / 8px 5px 5px 5px stretch;
+			image-rendering: pixelated;
+			cursor: pointer;
+			flex-shrink: 0;
+		}
+		.player-btn:hover {
+			border-image-source: url('../img/ripped_ui/frame_btn_hover.png');
+		}
+		.player-btn:active, .player-btn.playing {
+			border-image-source: url('../img/ripped_ui/frame_btn_active.png');
+		}
+		.player-btn .ui-sp {
+			margin-top: -1px;
+		}
+		.player-btn:active .ui-sp, .player-btn.playing .ui-sp {
+			margin-top: 1px;
+		}
+		.player-progress-wrap {
+			flex: 1;
+			min-width: 0;
+			height: 30px;
+			box-sizing: border-box;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			gap: 0;
+			padding: 1px 2px 1px 0;
+		}
+		.px-slider {
+			position: relative;
+			width: 100%;
+			height: 14px;
+			display: flex;
+			align-items: center;
+			cursor: pointer;
+		}
+		.px-slider-track {
+			position: relative;
+			width: 100%;
+			height: 8px;
+			border: 3px solid transparent;
+			border-image: url('../img/ripped_ui/slider_track.png') 4 fill / 3px stretch;
+			image-rendering: pixelated;
+			overflow: hidden;
+		}
+		.px-slider-fill {
+			position: absolute;
+			left: -3px;
+			top: -3px;
+			height: 8px;
+			width: 0%;
+			border: 3px solid transparent;
+			border-image: url('../img/ripped_ui/slider_fill.png') 4 fill / 3px stretch;
+			image-rendering: pixelated;
+			pointer-events: none;
+		}
+		.px-slider-knob {
+			position: absolute;
+			top: 0;
+			left: 0;
+			margin-left: 0;
+			pointer-events: none;
+		}
+		.px-slider-input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+		.player-meta {
+			display: flex;
+			justify-content: space-between;
+			gap: 8px;
+			font-size: 11px;
+			line-height: 1;
+			color: #D2E0E8;
+			text-shadow: 1px 1px 0 #141D24;
+		}
+		.player-track-name {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			color: #E6EFF5;
+			font-weight: 600;
+		}
+
+		/* Contenido desplazable de cada panel */
+		.content {
+			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+			padding: 0 2px 4px;
+		}
+		.content::-webkit-scrollbar {
+			width: 12px;
+		}
+		.content::-webkit-scrollbar-track {
+			background: #202E37;
+			border: 1px solid #141D24;
+			border-radius: 2px;
+		}
+		.content::-webkit-scrollbar-thumb {
+			border: 4px solid transparent;
+			border-image: url('../img/ripped_ui/scroll_thumb.png') 4 fill / 4px stretch;
+			image-rendering: pixelated;
+			min-height: 36px;
+		}
+		.status-box {
+			padding: 36px 14px;
+			text-align: center;
+			font-family: Arial, sans-serif;
+			font-size: 11px;
+			color: #D7E3EE;
+			line-height: 1.6;
+			text-shadow: 1px 1px 0 #141D24;
+		}
+		.status-box strong {
+			color: #FFD247;
+		}
+
+		/* Lista y grilla con marcos pixel-art 9-slice */
+		.asset-list {
+			display: flex;
+			flex-direction: column;
+			gap: 3px;
+		}
+		.asset-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+			gap: 5px;
+		}
+		.music-grid {
+			grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+		}
+		.asset-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 1px 6px 1px 2px;
+			background: transparent;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_row.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+			cursor: pointer;
+			position: relative;
+		}
+		.asset-row:hover, .asset-row.active {
+			border-image-source: url('../img/ripped_ui/frame_row_hover.png');
+		}
+		.asset-card {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+			padding: 4px 2px;
+			background: transparent;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_row.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+			cursor: pointer;
+			text-align: center;
+			position: relative;
+		}
+		.asset-card:hover, .asset-card.active {
+			border-image-source: url('../img/ripped_ui/frame_row_hover.png');
+		}
+		.thumb {
+			width: 38px;
+			height: 38px;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_note.png') 5 fill / 5px stretch;
+			image-rendering: pixelated;
+			overflow: hidden;
+		}
+		.asset-card .thumb {
+			width: 64px;
+			height: 64px;
+		}
+		.thumb img {
+			max-width: 100%;
+			max-height: 100%;
+			image-rendering: pixelated;
+			display: block;
+		}
+		.music-icon {
+			width: 36px;
+			height: 36px;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_note.png') 5 fill / 5px stretch;
+			image-rendering: pixelated;
+		}
+		.music-card .music-icon {
+			width: 44px;
+			height: 44px;
+		}
+		.music-icon .ico-active { display: none; }
+		.asset-row.active .music-icon .ico-normal,
+		.asset-card.active .music-icon .ico-normal { display: none; }
+		.asset-row.active .music-icon .ico-active,
+		.asset-card.active .music-icon .ico-active { display: inline-block; }
+
+		.info {
+			flex: 1;
+			min-width: 0;
+			text-align: left;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+		}
+		.asset-card .info {
+			width: 100%;
+			text-align: center;
+		}
+		.name {
+			font-size: 12.5px;
+			font-weight: 600;
+			line-height: 1.2;
+			color: #FFFFFF;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.meta {
+			margin-top: 2px;
+			font-size: 10.5px;
+			color: #B8CCD8;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.row-actions {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			flex-shrink: 0;
+		}
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 26px;
+			height: 26px;
+			padding: 0;
+			background: transparent;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_btn.png') 8 5 5 5 fill / 8px 5px 5px 5px stretch;
+			image-rendering: pixelated;
+			cursor: pointer;
+			opacity: 0;
+			transition: opacity 0.1s ease;
+		}
+		.asset-card .dl-btn {
+			position: absolute;
+			top: 0;
+			right: 0;
+			z-index: 2;
+		}
+		.asset-row:hover .dl-btn,
+		.asset-row.active .dl-btn,
+		.asset-row:focus-within .dl-btn,
+		.asset-card:hover .dl-btn,
+		.asset-card.active .dl-btn,
+		.asset-card:focus-within .dl-btn {
+			opacity: 1;
+		}
+		.dl-btn:hover {
+			border-image-source: url('../img/ripped_ui/frame_btn_hover.png');
+		}
+		.dl-btn:active {
+			border-image-source: url('../img/ripped_ui/frame_btn_active.png');
+		}
+		.play-ind {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 14px;
+			height: 14px;
+		}
+		.play-ind .ico-active { display: none; }
+		.asset-row.active .play-ind .ico-normal { display: none; }
+		.asset-row.active .play-ind .ico-active { display: inline-block; }
+
+		/* Visor grande de Sprites estilo Windows Photos */
+		#spriteViewer {
+			display: none;
+			position: fixed;
+			inset: 0;
+			z-index: 1500;
+			flex-direction: column;
+			background: #0E151B;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_panel.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+		}
+		#spriteViewer.open {
+			display: flex;
+		}
+		.viewer-bar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			padding: 4px 6px 6px;
+			flex-shrink: 0;
+			border-bottom: 2px solid #141D24;
+		}
+		.viewer-info {
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+		}
+		.viewer-name {
+			font-size: 13.5px;
+			font-weight: 700;
+			color: #FFFFFF;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.viewer-meta {
+			font-size: 11px;
+			color: #B8CCD8;
+			text-shadow: 1px 1px 0 #141D24;
+		}
+		.viewer-tools {
+			display: flex;
+			align-items: center;
+			gap: 3px;
+			flex-shrink: 0;
+		}
+		.viewer-zoom-label {
+			min-width: 44px;
+			text-align: center;
+			font-size: 11px;
+			font-weight: 700;
+			color: #E6EFF5;
+			text-shadow: 1px 1px 0 #141D24;
+		}
+		.viewer-tools .px-btn.wide {
+			width: auto;
+			min-width: 42px;
+			padding: 0 6px;
+			font-size: 11px;
+		}
+		.viewer-stage {
+			position: relative;
+			flex: 1;
+			min-height: 0;
+			overflow: hidden;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: grab;
+			margin: 4px;
+			border: 5px solid transparent;
+			border-image: url('../img/ripped_ui/frame_note.png') 5 fill / 5px stretch;
+			image-rendering: pixelated;
+		}
+		.viewer-stage.dragging {
+			cursor: grabbing;
+		}
+		.viewer-stage.bg-checker {
+			background-color: #202C34;
+			background-image:
+				linear-gradient(45deg, #2D3D47 25%, transparent 25%),
+				linear-gradient(-45deg, #2D3D47 25%, transparent 25%),
+				linear-gradient(45deg, transparent 75%, #2D3D47 75%),
+				linear-gradient(-45deg, transparent 75%, #2D3D47 75%);
+			background-size: 16px 16px;
+			background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+		}
+		#viewerImg {
+			display: block;
+			max-width: none;
+			max-height: none;
+			image-rendering: pixelated;
+			transform-origin: center center;
+			pointer-events: none;
+		}
+		.viewer-nav {
+			position: absolute;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 34px;
+			height: 46px;
+			z-index: 3;
+			font-size: 14px;
+		}
+		#btnViewerPrev { left: 10px; }
+		#btnViewerNext { right: 10px; }
+
+		/* Menú contextual estilo exacto del combobox de idioma (#langMenu / .lang-option) */
+		#ctxMenu {
+			display: none;
+			position: fixed;
+			z-index: 2000;
+			min-width: 196px;
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 4px;
+			border-image-source: var(--cb-menu-frame);
+			border-image-slice: 4 fill;
+			border-image-width: 4px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+		}
+		#ctxMenu.open {
+			display: flex;
+			flex-direction: column;
+			gap: 1px;
+		}
+		.ctx-item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			width: 100%;
+			height: 28px;
+			padding: 0 8px 0 4px;
+			box-sizing: border-box;
+			background: transparent;
+			border-style: solid;
+			border-color: transparent;
+			border-width: 3px;
+			border-image-source: var(--cb-opt-inactive);
+			border-image-slice: 3 fill;
+			border-image-width: 3px;
+			border-image-repeat: stretch;
+			image-rendering: pixelated;
+			color: #FFFFFF;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+			font-size: 12.5px;
+			font-weight: 700;
+			line-height: 1;
+			text-align: left;
+			text-shadow:
+				-1px 0 0 var(--cb-text-outline, #061D4A),
+				 1px 0 0 var(--cb-text-outline, #061D4A),
+				 0 -1px 0 var(--cb-text-outline, #061D4A),
+				 0  1px 0 var(--cb-text-outline, #061D4A);
+			cursor: pointer;
+			white-space: nowrap;
+			outline: none;
+		}
+		.ctx-item.active, .ctx-item:focus, .ctx-item:hover {
+			border-image-source: var(--cb-opt-active);
+			color: #FFFFFF;
+			outline: none;
+		}
+		#toast {
+			display: none;
+			position: fixed;
+			left: 50%;
+			bottom: 16px;
+			transform: translateX(-50%);
+			z-index: 2500;
+			padding: 4px 12px;
+			border: 6px solid transparent;
+			border-image: url('../img/ripped_ui/frame_row_hover.png') 6 fill / 6px stretch;
+			image-rendering: pixelated;
+			color: #FFFFFF;
+			font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+			font-size: 11.5px;
+			font-weight: 700;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			pointer-events: none;
+		}
+		#toast.open {
+			display: block;
+		}
+	</style>
+</head>
+<body>
+<div class="app">
+	<div class="split-panes">
+		<!-- Panel Izquierdo: SPRITES -->
+		<section id="paneSprites" class="pane">
+			<div class="header">
+				<div class="title-block">
+					<h1>
+						<canvas id="spritesTitleCanvas" class="nitrome-title-canvas" aria-hidden="true"></canvas>
+						<span id="spritesTitleText" class="sr-only">SPRITES</span>
+					</h1>
+					<div id="spritesSubtitle" class="subtitle">Selecciona un juego en la lista</div>
+				</div>
+				<div class="header-controls">
+					<div class="btn-group">
+						<button id="btnSpritesList" class="px-btn active" type="button" title="Vista de lista">
+							<span class="ui-sp sp-list"></span>
+						</button>
+						<button id="btnSpritesGrid" class="px-btn" type="button" title="Vista de cuadrícula">
+							<span class="ui-sp sp-grid"></span>
+						</button>
+					</div>
+				</div>
+			</div>
+			<div id="spritesContent" class="content">
+				<div class="status-box">Selecciona un juego de la lista para extraer sus sprites.</div>
+			</div>
+		</section>
+
+		<div class="pane-divider" aria-hidden="true"></div>
+
+		<!-- Panel Derecho: MÚSICA -->
+		<section id="paneMusic" class="pane">
+			<div class="header">
+				<div class="title-block">
+					<h1>
+						<canvas id="musicTitleCanvas" class="nitrome-title-canvas" aria-hidden="true"></canvas>
+						<span id="musicTitleText" class="sr-only">MÚSICA</span>
+					</h1>
+					<div id="musicSubtitle" class="subtitle">Selecciona un juego en la lista</div>
+				</div>
+				<div class="header-controls">
+					<div class="btn-group">
+						<button id="btnMusicZip" class="px-btn zip-btn" type="button" title="Descargar música en ZIP" disabled>
+							<span class="ui-sp sp-download"></span><span>ZIP</span>
+						</button>
+						<button id="btnMusicList" class="px-btn active" type="button" title="Vista de lista">
+							<span class="ui-sp sp-list"></span>
+						</button>
+						<button id="btnMusicGrid" class="px-btn" type="button" title="Vista de cuadrícula">
+							<span class="ui-sp sp-grid"></span>
+						</button>
+					</div>
+				</div>
+			</div>
+			<div id="playerBar" class="player-bar">
+				<div id="playerCover" class="player-cover" title="Carátula del juego (clic para descargar ZIP)">
+					<img id="playerCoverImg" src="" alt="" />
+				</div>
+				<div class="player-btns">
+					<button id="btnPlay" class="player-btn" type="button" title="Reproducir">
+						<span class="ui-sp sp-play"></span>
+					</button>
+					<button id="btnPause" class="player-btn" type="button" title="Pausa">
+						<span class="ui-sp sp-pause"></span>
+					</button>
+					<button id="btnNext" class="player-btn" type="button" title="Siguiente">
+						<span class="ui-sp sp-next"></span>
+					</button>
+				</div>
+				<div class="player-progress-wrap">
+					<div class="px-slider">
+						<div class="px-slider-track">
+							<div id="seekFill" class="px-slider-fill"></div>
+						</div>
+						<span id="seekKnob" class="ui-sp sp-knob px-slider-knob"></span>
+						<input id="seekBar" class="px-slider-input" type="range" min="0" max="100" value="0" step="0.1" />
+					</div>
+					<div class="player-meta">
+						<span id="timeLabel">00:00 / 00:00</span>
+						<span id="trackLabel" class="player-track-name">—</span>
+					</div>
+				</div>
+			</div>
+			<div id="musicContent" class="content">
+				<div class="status-box">Selecciona un juego de la lista para extraer su música.</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+<!-- Visor grande de Sprites estilo Windows Photos -->
+<div id="spriteViewer" role="dialog" aria-modal="true" aria-labelledby="viewerName">
+	<div class="viewer-bar">
+		<div class="viewer-info">
+			<div id="viewerName" class="viewer-name">—</div>
+			<div id="viewerMeta" class="viewer-meta">—</div>
+		</div>
+		<div class="viewer-tools">
+			<button id="btnViewerZoomOut" class="px-btn" type="button" title="Alejar (−)">−</button>
+			<span id="viewerZoomLabel" class="viewer-zoom-label">100%</span>
+			<button id="btnViewerZoomIn" class="px-btn" type="button" title="Acercar (+)">+</button>
+			<button id="btnViewerFit" class="px-btn wide" type="button" title="Ajustar / 1:1">FIT</button>
+			<button id="btnViewerDl" class="px-btn" type="button" title="Descargar">
+				<span class="ui-sp sp-download"></span>
+			</button>
+			<button id="btnViewerClose" class="px-btn" type="button" title="Cerrar (Esc)">✕</button>
+		</div>
+	</div>
+	<div id="viewerStage" class="viewer-stage bg-checker">
+		<button id="btnViewerPrev" class="px-btn viewer-nav" type="button" title="Anterior (←)">◀</button>
+		<img id="viewerImg" draggable="false" alt="" />
+		<button id="btnViewerNext" class="px-btn viewer-nav" type="button" title="Siguiente (→)">▶</button>
+	</div>
+</div>
+
+<div id="ctxMenu"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="audioEl" preload="none"></audio>
+
+<script src="../js/nitrome-combobox.js"></script>
+<script src="../js/nitrome-font.js"></script>
+<script>
+(function () {
+	var TEXT = {
+		es: {
+			spritesTitle: 'SPRITES',
+			musicTitle: 'MÚSICA',
+			tipList: 'Vista de lista',
+			tipGrid: 'Vista de cuadrícula',
+			tipZip: 'Descargar música en ZIP',
+			tipCover: 'Carátula del juego (clic para descargar ZIP)',
+			zipOst: function (n) { return 'Descargar OST (>30s, ' + n + ') + cover.png'; },
+			zipAll: function (n) { return 'Descargar todo original (' + n + ') + cover.png'; },
+			pickGame: 'Selecciona un juego en la lista',
+			loading: 'Extrayendo archivos de ',
+			errorPrefix: 'No se pudo extraer: ',
+			emptySprites: 'Este juego no contiene imágenes rasterizadas extraíbles.',
+			emptySounds: 'Este juego no contiene archivos de audio extraíbles.',
+			dlPng: 'Descargar como PNG',
+			dlOrig: 'Descargar original',
+			dlMp3: 'Descargar como MP3',
+			dlWav: 'Descargar como WAV',
+			copyClip: 'Copiar en el portapapeles',
+			copiedMsg: 'Imagen copiada al portapapeles',
+			copyErrMsg: 'No se pudo copiar al portapapeles',
+			zoomIn: 'Acercar (+)',
+			zoomOut: 'Alejar (−)',
+			fit: 'Ajustar / 1:1',
+			fitLabel: 'FIT',
+			prev: 'Anterior (←)',
+			next: 'Siguiente (→)',
+			close: 'Cerrar (Esc)',
+			download: 'Descargar',
+			play: 'Reproducir',
+			pause: 'Pausa',
+			nextTrack: 'Siguiente',
+			countSprites: function (n) { return n + (n === 1 ? ' sprite' : ' sprites'); },
+			countSounds: function (n) { return n + (n === 1 ? ' audio' : ' audios'); }
+		},
+		en: {
+			spritesTitle: 'SPRITES',
+			musicTitle: 'MUSIC',
+			tipList: 'List view',
+			tipGrid: 'Grid view',
+			tipZip: 'Download music as ZIP',
+			tipCover: 'Game cover (click to download ZIP)',
+			zipOst: function (n) { return 'Download OST (>30s, ' + n + ') + cover.png'; },
+			zipAll: function (n) { return 'Download all original (' + n + ') + cover.png'; },
+			pickGame: 'Pick a game from the list',
+			loading: 'Extracting assets from ',
+			errorPrefix: 'Failed to extract: ',
+			emptySprites: 'No extractable raster sprites found in this game.',
+			emptySounds: 'No extractable audio tracks found in this game.',
+			dlPng: 'Download as PNG',
+			dlOrig: 'Download original',
+			dlMp3: 'Download as MP3',
+			dlWav: 'Download as WAV',
+			copyClip: 'Copy to clipboard',
+			copiedMsg: 'Image copied to clipboard',
+			copyErrMsg: 'Failed to copy to clipboard',
+			zoomIn: 'Zoom in (+)',
+			zoomOut: 'Zoom out (−)',
+			fit: 'Fit / 1:1',
+			fitLabel: 'FIT',
+			prev: 'Previous (←)',
+			next: 'Next (→)',
+			close: 'Close (Esc)',
+			download: 'Download',
+			play: 'Play',
+			pause: 'Pause',
+			nextTrack: 'Next',
+			countSprites: function (n) { return n + (n === 1 ? ' sprite' : ' sprites'); },
+			countSounds: function (n) { return n + (n === 1 ? ' track' : ' tracks'); }
+		},
+		ru: {
+			spritesTitle: 'СПРАЙТЫ',
+			musicTitle: 'МУЗЫКА',
+			tipList: 'Список',
+			tipGrid: 'Сетка',
+			tipZip: 'Скачать музыку в ZIP',
+			tipCover: 'Обложка игры (клик для ZIP)',
+			zipOst: function (n) { return 'Скачать OST (>30с, ' + n + ') + cover.png'; },
+			zipAll: function (n) { return 'Скачать всё оригинал (' + n + ') + cover.png'; },
+			pickGame: 'Выберите игру в списке',
+			loading: 'Извлечение ресурсов: ',
+			errorPrefix: 'Ошибка извлечения: ',
+			emptySprites: 'В этой игре не найдены растровые спрайты.',
+			emptySounds: 'В этой игре не найдены аудиофайлы.',
+			dlPng: 'Скачать как PNG',
+			dlOrig: 'Скачать оригинал',
+			dlMp3: 'Скачать как MP3',
+			dlWav: 'Скачать как WAV',
+			copyClip: 'Копировать в буфер',
+			copiedMsg: 'Изображение скопировано в буфер',
+			copyErrMsg: 'Не удалось скопировать',
+			zoomIn: 'Приблизить (+)',
+			zoomOut: 'Отдалить (−)',
+			fit: 'По размеру / 1:1',
+			fitLabel: 'FIT',
+			prev: 'Назад (←)',
+			next: 'Вперёд (→)',
+			close: 'Закрыть (Esc)',
+			download: 'Скачать',
+			play: 'Играть',
+			pause: 'Пауза',
+			nextTrack: 'Следующий',
+			countSprites: function (n) { return n + ' спрайтов'; },
+			countSounds: function (n) { return n + ' аудио'; }
+		}
+	};
+
+	var params = new URLSearchParams(window.location.search);
+	var lang = params.get('lang') || 'es';
+	if (!TEXT[lang]) lang = 'es';
+	var currentGame = params.get('game') || '';
+	var currentTitle = params.get('title') || currentGame;
+	var spritesView = 'list'; // 'list' | 'grid'
+	var musicView = 'list';   // 'list' | 'grid'
+	var data = null;
+	var currentSoundIdx = -1;
+	var isSeeking = false;
+
+	// Photo viewer state
+	var viewerIdx = -1;
+	var viewerZoom = 1;
+	var viewerPanX = 0;
+	var viewerPanY = 0;
+	var isDragging = false;
+	var dragStartX = 0;
+	var dragStartY = 0;
+	var panStartX = 0;
+	var panStartY = 0;
+
+	var elSpritesCanvas = document.getElementById('spritesTitleCanvas');
+	var elSpritesText = document.getElementById('spritesTitleText');
+	var elSpritesSub = document.getElementById('spritesSubtitle');
+	var elBtnSpritesList = document.getElementById('btnSpritesList');
+	var elBtnSpritesGrid = document.getElementById('btnSpritesGrid');
+	var elSpritesContent = document.getElementById('spritesContent');
+
+	var elMusicCanvas = document.getElementById('musicTitleCanvas');
+	var elMusicText = document.getElementById('musicTitleText');
+	var elMusicSub = document.getElementById('musicSubtitle');
+	var elBtnMusicZip = document.getElementById('btnMusicZip');
+	var elBtnMusicList = document.getElementById('btnMusicList');
+	var elBtnMusicGrid = document.getElementById('btnMusicGrid');
+	var elMusicContent = document.getElementById('musicContent');
+	var elPlayerCover = document.getElementById('playerCover');
+	var elPlayerCoverImg = document.getElementById('playerCoverImg');
+
+	var elAudio = document.getElementById('audioEl');
+	var elSeek = document.getElementById('seekBar');
+	var elSeekFill = document.getElementById('seekFill');
+	var elSeekKnob = document.getElementById('seekKnob');
+	var elTime = document.getElementById('timeLabel');
+	var elTrack = document.getElementById('trackLabel');
+	var elBtnPlay = document.getElementById('btnPlay');
+	var elBtnPause = document.getElementById('btnPause');
+	var elBtnNext = document.getElementById('btnNext');
+	var elCtx = document.getElementById('ctxMenu');
+
+	var elViewer = document.getElementById('spriteViewer');
+	var elViewerStage = document.getElementById('viewerStage');
+	var elViewerImg = document.getElementById('viewerImg');
+	var elViewerName = document.getElementById('viewerName');
+	var elViewerMeta = document.getElementById('viewerMeta');
+	var elViewerZoomLabel = document.getElementById('viewerZoomLabel');
+	var elBtnViewerZoomOut = document.getElementById('btnViewerZoomOut');
+	var elBtnViewerZoomIn = document.getElementById('btnViewerZoomIn');
+	var elBtnViewerFit = document.getElementById('btnViewerFit');
+	var elBtnViewerDl = document.getElementById('btnViewerDl');
+	var elBtnViewerClose = document.getElementById('btnViewerClose');
+	var elBtnViewerPrev = document.getElementById('btnViewerPrev');
+	var elBtnViewerNext = document.getElementById('btnViewerNext');
+
+	var DL_HTML = '<span class="ui-sp sp-download"></span>';
+	var COPY_HTML = '<span class="ui-sp sp-copy"></span>';
+	var NOTE_HTML = '<span class="ui-sp sp-note ico-normal"></span><span class="ui-sp sp-note-gold ico-active"></span>';
+	var TRI_HTML = '<span class="ui-sp sp-play-tri ico-normal"></span><span class="ui-sp sp-play-tri-gold ico-active"></span>';
+	var elToast = document.getElementById('toast');
+	var toastTimer = null;
+
+	function showToast(msg) {
+		if (!elToast) return;
+		elToast.textContent = msg;
+		elToast.classList.add('open');
+		if (toastTimer) clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () {
+			elToast.classList.remove('open');
+		}, 1800);
+	}
+
+	function t() { return TEXT[lang] || TEXT.es; }
+
+	function setSeekVisual(pct) {
+		var p = Math.max(0, Math.min(100, Number(pct) || 0));
+		elSeek.value = p;
+		elSeekFill.style.width = p > 0 ? 'calc(' + p + '% + 6px)' : '0%';
+		elSeekKnob.style.left = 'calc(' + p + '% - ' + (p * 0.1).toFixed(2) + 'px)';
+	}
+
+	function fmtTime(sec) {
+		if (!sec || !isFinite(sec) || sec < 0) return '00:00';
+		var s = Math.floor(sec);
+		var m = Math.floor(s / 60);
+		var rem = s % 60;
+		return (m < 10 ? '0' : '') + m + ':' + (rem < 10 ? '0' : '') + rem;
+	}
+
+	function closeCtx() {
+		elCtx.classList.remove('open');
+	}
+
+	function triggerDownload(url) {
+		var a = document.createElement('a');
+		a.href = url;
+		a.style.display = 'none';
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+	}
+
+	function setActiveCtxItem(idx) {
+		var items = elCtx.querySelectorAll('.ctx-item');
+		if (!items.length) return;
+		var n = ((idx % items.length) + items.length) % items.length;
+		for (var i = 0; i < items.length; i++) {
+			items[i].classList.toggle('active', i === n);
+		}
+		items[n].focus();
+	}
+
+	function openCtxMenu(x, y, items) {
+		elCtx.innerHTML = '';
+		items.forEach(function (item, idx) {
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'ctx-item' + (idx === 0 ? ' active' : '');
+			btn.innerHTML = (item.iconHtml || DL_HTML) + '<span>' + item.label + '</span>';
+			btn.addEventListener('mouseenter', function () {
+				var all = elCtx.querySelectorAll('.ctx-item');
+				for (var i = 0; i < all.length; i++) {
+					all[i].classList.toggle('active', all[i] === btn);
+				}
+			});
+			btn.addEventListener('keydown', function (ev) {
+				if (ev.key === 'ArrowDown') {
+					ev.preventDefault();
+					setActiveCtxItem(idx + 1);
+				} else if (ev.key === 'ArrowUp') {
+					ev.preventDefault();
+					setActiveCtxItem(idx - 1);
+				} else if (ev.key === 'Escape') {
+					ev.preventDefault();
+					closeCtx();
+				}
+			});
+			btn.addEventListener('click', function (ev) {
+				ev.stopPropagation();
+				closeCtx();
+				item.onClick();
+			});
+			elCtx.appendChild(btn);
+		});
+		elCtx.classList.add('open');
+		var rect = elCtx.getBoundingClientRect();
+		var maxX = window.innerWidth - rect.width - 8;
+		var maxY = window.innerHeight - rect.height - 8;
+		elCtx.style.left = Math.max(6, Math.min(x, maxX)) + 'px';
+		elCtx.style.top = Math.max(6, Math.min(y, maxY)) + 'px';
+	}
+
+	function renderTitleCanvas(canvas, text) {
+		if (canvas && typeof window.renderNitromeBarTitle === 'function') {
+			window.renderNitromeBarTitle(canvas, text, {
+				variant: 'large',
+				outlineTop: '#6D0038',
+				outlineBottom: '#36001C',
+				haloColor: 'rgba(0,0,0,0)',
+				scale: 1
+			});
+		}
+	}
+
+	function updateHeaders() {
+		var d = t();
+		elSpritesText.textContent = d.spritesTitle;
+		elMusicText.textContent = d.musicTitle;
+		renderTitleCanvas(elSpritesCanvas, d.spritesTitle);
+		renderTitleCanvas(elMusicCanvas, d.musicTitle);
+
+		elBtnSpritesList.classList.toggle('active', spritesView === 'list');
+		elBtnSpritesGrid.classList.toggle('active', spritesView === 'grid');
+		elBtnSpritesList.title = d.tipList;
+		elBtnSpritesGrid.title = d.tipGrid;
+
+		elBtnMusicList.classList.toggle('active', musicView === 'list');
+		elBtnMusicGrid.classList.toggle('active', musicView === 'grid');
+		elBtnMusicList.title = d.tipList;
+		elBtnMusicGrid.title = d.tipGrid;
+		elBtnMusicZip.title = d.tipZip;
+		elBtnMusicZip.disabled = !data || !data.sounds || !data.sounds.length;
+		elPlayerCover.title = d.tipCover;
+
+		elBtnPlay.title = d.play;
+		elBtnPause.title = d.pause;
+		elBtnNext.title = d.nextTrack;
+
+		elBtnViewerZoomOut.title = d.zoomOut;
+		elBtnViewerZoomIn.title = d.zoomIn;
+		elBtnViewerFit.title = d.fit;
+		elBtnViewerFit.textContent = d.fitLabel;
+		elBtnViewerDl.title = d.download;
+		elBtnViewerClose.title = d.close;
+		elBtnViewerPrev.title = d.prev;
+		elBtnViewerNext.title = d.next;
+
+		if (!currentGame) {
+			elSpritesSub.textContent = d.pickGame;
+			elMusicSub.textContent = d.pickGame;
+		} else if (data) {
+			elSpritesSub.textContent = currentTitle + ' • ' + d.countSprites(data.sprites.length);
+			elMusicSub.textContent = currentTitle + ' • ' + d.countSounds(data.sounds.length);
+		} else {
+			elSpritesSub.textContent = currentTitle;
+			elMusicSub.textContent = currentTitle;
+		}
+	}
+
+	function itemFormat(item) {
+		return String((item && item.orig_fmt) || '').toLowerCase();
+	}
+
+	function copySpriteToClipboard(sp) {
+		var d = t();
+		var g = encodeURIComponent(currentGame);
+		var url = '/__api__/ripped/image?game=' + g + '&id=' + sp.id + '&fmt=png';
+		if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem !== 'function') {
+			showToast(d.copyErrMsg);
+			return;
+		}
+		var fetchBlob = function () {
+			return fetch(url).then(function (r) {
+				if (!r.ok) throw new Error('HTTP ' + r.status);
+				return r.blob();
+			}).then(function (blob) {
+				return blob.type === 'image/png' ? blob : new Blob([blob], { type: 'image/png' });
+			});
+		};
+		fetchBlob().then(function (blob) {
+			return navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+		}).then(function () {
+			showToast(d.copiedMsg);
+		}).catch(function () {
+			showToast(d.copyErrMsg);
+		});
+	}
+
+	function spriteMenuItems(sp) {
+		var d = t();
+		var g = encodeURIComponent(currentGame);
+		var isPng = itemFormat(sp) === 'png' || /\.png$/i.test((sp && sp.name) || '');
+		var items = [];
+		if (!isPng) {
+			items.push({
+				label: d.dlPng,
+				onClick: function () {
+					triggerDownload('/__api__/ripped/image?game=' + g + '&id=' + sp.id + '&fmt=png&download=1');
+				}
+			});
+		}
+		items.push({
+			label: d.dlOrig,
+			onClick: function () {
+				triggerDownload('/__api__/ripped/image?game=' + g + '&id=' + sp.id + '&fmt=original&download=1');
+			}
+		});
+		items.push({
+			label: d.copyClip,
+			iconHtml: COPY_HTML,
+			onClick: function () {
+				copySpriteToClipboard(sp);
+			}
+		});
+		return items;
+	}
+
+	function soundMenuItems(snd) {
+		var d = t();
+		var g = encodeURIComponent(currentGame);
+		var fmt = itemFormat(snd);
+		var name = (snd && snd.name) || '';
+		var isMp3 = fmt === 'mp3' || /\.mp3$/i.test(name);
+		var isWav = fmt === 'wav' || /\.wav$/i.test(name);
+		var items = [
+			{
+				label: d.dlOrig,
+				onClick: function () {
+					triggerDownload('/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=original&download=1');
+				}
+			}
+		];
+		if (snd && snd.playable && !isMp3) {
+			items.push({
+				label: d.dlMp3,
+				onClick: function () {
+					triggerDownload('/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=mp3&download=1');
+				}
+			});
+		}
+		if (snd && snd.playable && !isWav) {
+			items.push({
+				label: d.dlWav,
+				onClick: function () {
+					triggerDownload('/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=wav&download=1');
+				}
+			});
+		}
+		return items;
+	}
+
+	function applyViewerTransform() {
+		elViewerImg.style.transform = 'translate(' + viewerPanX + 'px, ' + viewerPanY + 'px) scale(' + viewerZoom + ')';
+		elViewerZoomLabel.textContent = Math.round(viewerZoom * 100) + '%';
+	}
+
+	function fitViewerSprite() {
+		if (!data || viewerIdx < 0 || !data.sprites[viewerIdx]) return;
+		var sp = data.sprites[viewerIdx];
+		var rect = elViewerStage.getBoundingClientRect();
+		var availW = Math.max(80, rect.width - 104);
+		var availH = Math.max(80, rect.height - 32);
+		var ratio = Math.min(availW / Math.max(1, sp.width), availH / Math.max(1, sp.height));
+		if (ratio >= 1) {
+			viewerZoom = Math.max(1, Math.min(6, Math.floor(ratio)));
+		} else {
+			viewerZoom = Math.max(0.25, ratio);
+		}
+		viewerPanX = 0;
+		viewerPanY = 0;
+		applyViewerTransform();
+	}
+
+	function openSpriteViewer(idx) {
+		if (!data || !data.sprites.length) return;
+		if (idx < 0 || idx >= data.sprites.length) return;
+		closeCtx();
+		viewerIdx = idx;
+		var sp = data.sprites[idx];
+		var g = encodeURIComponent(currentGame);
+		elViewerImg.width = sp.width;
+		elViewerImg.height = sp.height;
+		elViewerImg.style.width = sp.width + 'px';
+		elViewerImg.style.height = sp.height + 'px';
+		elViewerImg.src = '/__api__/ripped/image?game=' + g + '&id=' + sp.id + '&fmt=png';
+		elViewerImg.alt = sp.name;
+		elViewerName.textContent = sp.name + '.' + sp.orig_ext;
+		elViewerMeta.textContent = sp.width + '×' + sp.height + ' • ' + sp.orig_fmt + ' • ' + (idx + 1) + ' / ' + data.sprites.length;
+		elBtnViewerPrev.disabled = data.sprites.length <= 1;
+		elBtnViewerNext.disabled = data.sprites.length <= 1;
+		elViewer.classList.add('open');
+		fitViewerSprite();
+	}
+
+	function closeSpriteViewer() {
+		viewerIdx = -1;
+		elViewer.classList.remove('open');
+		elViewerImg.removeAttribute('src');
+	}
+
+	function stepViewer(delta) {
+		if (!data || !data.sprites.length || viewerIdx < 0) return;
+		var next = (viewerIdx + delta + data.sprites.length) % data.sprites.length;
+		openSpriteViewer(next);
+	}
+
+	function zoomViewer(factor) {
+		viewerZoom = Math.max(0.25, Math.min(16, viewerZoom * factor));
+		applyViewerTransform();
+	}
+
+	function playSoundAt(idx) {
+		if (!data || !data.sounds.length) return;
+		if (idx < 0 || idx >= data.sounds.length) return;
+		var snd = data.sounds[idx];
+		if (!snd.playable) return;
+		currentSoundIdx = idx;
+		var g = encodeURIComponent(currentGame);
+		elAudio.src = '/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=play';
+		elTrack.textContent = snd.name + '.' + snd.orig_ext;
+		elTime.textContent = '00:00 / ' + fmtTime(snd.duration_sec);
+		setSeekVisual(0);
+		elAudio.play().catch(function () {});
+		highlightActiveSound();
+	}
+
+	function highlightActiveSound() {
+		var items = elMusicContent.querySelectorAll('[data-sound-idx]');
+		for (var i = 0; i < items.length; i++) {
+			var rIdx = parseInt(items[i].getAttribute('data-sound-idx'), 10);
+			items[i].classList.toggle('active', rIdx === currentSoundIdx);
+		}
+	}
+
+	function renderSprites() {
+		var d = t();
+		if (!data || !data.sprites.length) {
+			elSpritesContent.innerHTML = '<div class="status-box">' + d.emptySprites + '</div>';
+			return;
+		}
+		var g = encodeURIComponent(currentGame);
+		var wrap = document.createElement('div');
+		wrap.className = spritesView === 'grid' ? 'asset-grid' : 'asset-list';
+
+		data.sprites.forEach(function (sp, idx) {
+			var el = document.createElement('div');
+			el.className = spritesView === 'grid' ? 'asset-card' : 'asset-row';
+
+			var thumb = document.createElement('div');
+			thumb.className = 'thumb';
+			var img = document.createElement('img');
+			img.loading = 'lazy';
+			img.src = '/__api__/ripped/image?game=' + g + '&id=' + sp.id + '&fmt=png';
+			img.alt = sp.name;
+			thumb.appendChild(img);
+
+			var info = document.createElement('div');
+			info.className = 'info';
+			var nm = document.createElement('div');
+			nm.className = 'name';
+			nm.textContent = sp.name + '.' + sp.orig_ext;
+			var mt = document.createElement('div');
+			mt.className = 'meta';
+			mt.textContent = sp.width + '×' + sp.height + ' • ' + sp.orig_fmt;
+			info.appendChild(nm);
+			info.appendChild(mt);
+
+			el.appendChild(thumb);
+			el.appendChild(info);
+
+			var dl = document.createElement('button');
+			dl.type = 'button';
+			dl.className = 'dl-btn';
+			dl.innerHTML = DL_HTML;
+			dl.title = d.download;
+			dl.addEventListener('click', function (ev) {
+				ev.stopPropagation();
+				var r = dl.getBoundingClientRect();
+				openCtxMenu(r.left - 170, r.bottom + 3, spriteMenuItems(sp));
+			});
+			if (spritesView === 'list') {
+				var acts = document.createElement('div');
+				acts.className = 'row-actions';
+				acts.appendChild(dl);
+				el.appendChild(acts);
+			} else {
+				el.appendChild(dl);
+			}
+
+			el.addEventListener('click', function (ev) {
+				ev.stopPropagation();
+				openSpriteViewer(idx);
+			});
+			el.addEventListener('contextmenu', function (ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				openCtxMenu(ev.clientX, ev.clientY, spriteMenuItems(sp));
+			});
+			wrap.appendChild(el);
+		});
+
+		elSpritesContent.innerHTML = '';
+		elSpritesContent.appendChild(wrap);
+	}
+
+	function renderMusic() {
+		var d = t();
+		if (!data || !data.sounds.length) {
+			elMusicContent.innerHTML = '<div class="status-box">' + d.emptySounds + '</div>';
+			return;
+		}
+		var wrap = document.createElement('div');
+		wrap.className = musicView === 'grid' ? 'asset-grid music-grid' : 'asset-list';
+
+		data.sounds.forEach(function (snd, idx) {
+			var el = document.createElement('div');
+			el.className = (musicView === 'grid' ? 'asset-card music-card' : 'asset-row') + (idx === currentSoundIdx ? ' active' : '');
+			el.setAttribute('data-sound-idx', String(idx));
+
+			var ico = document.createElement('div');
+			ico.className = 'music-icon';
+			ico.innerHTML = NOTE_HTML;
+
+			var info = document.createElement('div');
+			info.className = 'info';
+			var nm = document.createElement('div');
+			nm.className = 'name';
+			nm.textContent = snd.name + '.' + snd.orig_ext;
+			var mt = document.createElement('div');
+			mt.className = 'meta';
+			mt.textContent = fmtTime(snd.duration_sec) + ' • ' + snd.orig_fmt + (musicView === 'list' && snd.sample_rate ? ' • ' + snd.sample_rate + ' Hz' : '');
+			info.appendChild(nm);
+			info.appendChild(mt);
+
+			var dl = document.createElement('button');
+			dl.type = 'button';
+			dl.className = 'dl-btn';
+			dl.innerHTML = DL_HTML;
+			dl.title = d.download;
+			dl.addEventListener('click', function (ev) {
+				ev.stopPropagation();
+				var r = dl.getBoundingClientRect();
+				openCtxMenu(r.left - 170, r.bottom + 3, soundMenuItems(snd));
+			});
+
+			el.appendChild(ico);
+			el.appendChild(info);
+
+			if (musicView === 'list') {
+				var acts = document.createElement('div');
+				acts.className = 'row-actions';
+				var ind = document.createElement('span');
+				ind.className = 'play-ind';
+				ind.innerHTML = TRI_HTML;
+				acts.appendChild(dl);
+				acts.appendChild(ind);
+				el.appendChild(acts);
+			} else {
+				el.appendChild(dl);
+			}
+
+			el.addEventListener('click', function () {
+				closeCtx();
+				playSoundAt(idx);
+			});
+			el.addEventListener('contextmenu', function (ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				openCtxMenu(ev.clientX, ev.clientY, soundMenuItems(snd));
+			});
+			wrap.appendChild(el);
+		});
+
+		elMusicContent.innerHTML = '';
+		elMusicContent.appendChild(wrap);
+	}
+
+	function render() {
+		updateHeaders();
+		if (!currentGame) {
+			elSpritesContent.innerHTML = '<div class="status-box">' + t().pickGame + '</div>';
+			elMusicContent.innerHTML = '<div class="status-box">' + t().pickGame + '</div>';
+			return;
+		}
+		if (!data) return;
+		renderSprites();
+		renderMusic();
+	}
+
+	function gameCoverUrl(gameRel) {
+		var clean = String(gameRel || '').replace(/\\/g, '/');
+		var base = clean.split('/').pop() || '';
+		var stem = base.replace(/\.swf$/i, '');
+		return stem ? '../img/ico/ico_' + stem + '.png' : '';
+	}
+
+	function zipMenuItems() {
+		var d = t();
+		if (!data || !data.sounds || !data.sounds.length) return [];
+		var g = encodeURIComponent(currentGame);
+		var ostCount = 0;
+		for (var i = 0; i < data.sounds.length; i++) {
+			if ((data.sounds[i].duration_sec || 0) > 30) ostCount++;
+		}
+		var items = [];
+		if (ostCount > 0) {
+			items.push({
+				label: d.zipOst(ostCount),
+				onClick: function () {
+					triggerDownload('/__api__/ripped/audio-zip?game=' + g + '&min_sec=30');
+				}
+			});
+		}
+		items.push({
+			label: d.zipAll(data.sounds.length),
+			onClick: function () {
+				triggerDownload('/__api__/ripped/audio-zip?game=' + g + '&min_sec=0');
+			}
+		});
+		return items;
+	}
+
+	function loadGame(gameRel, title) {
+		currentGame = gameRel;
+		currentTitle = title || gameRel;
+		currentSoundIdx = -1;
+		data = null;
+		closeSpriteViewer();
+		elAudio.pause();
+		elAudio.removeAttribute('src');
+		elTrack.textContent = '—';
+		elTime.textContent = '00:00 / 00:00';
+		setSeekVisual(0);
+		elPlayerCoverImg.setAttribute('src', gameCoverUrl(gameRel));
+		elPlayerCoverImg.alt = currentTitle;
+		closeCtx();
+		updateHeaders();
+
+		if (!gameRel) {
+			elSpritesContent.innerHTML = '<div class="status-box">' + t().pickGame + '</div>';
+			elMusicContent.innerHTML = '<div class="status-box">' + t().pickGame + '</div>';
+			return;
+		}
+
+		var loadHtml = '<div class="status-box">' + t().loading + '<strong>' + currentTitle + '</strong>...</div>';
+		elSpritesContent.innerHTML = loadHtml;
+		elMusicContent.innerHTML = loadHtml;
+		fetch('/__api__/ripped/list?game=' + encodeURIComponent(gameRel))
+			.then(function (r) {
+				if (!r.ok) throw new Error('HTTP ' + r.status);
+				return r.json();
+			})
+			.then(function (json) {
+				if (currentGame !== gameRel) return;
+				data = json;
+				render();
+			})
+			.catch(function (err) {
+				if (currentGame !== gameRel) return;
+				var errHtml = '<div class="status-box">' + t().errorPrefix + err.message + '</div>';
+				elSpritesContent.innerHTML = errHtml;
+				elMusicContent.innerHTML = errHtml;
+			});
+	}
+
+	elBtnSpritesList.addEventListener('click', function () {
+		spritesView = 'list';
+		closeCtx();
+		renderSprites();
+		updateHeaders();
+	});
+	elBtnSpritesGrid.addEventListener('click', function () {
+		spritesView = 'grid';
+		closeCtx();
+		renderSprites();
+		updateHeaders();
+	});
+	elBtnMusicList.addEventListener('click', function () {
+		musicView = 'list';
+		closeCtx();
+		renderMusic();
+		updateHeaders();
+	});
+	elBtnMusicGrid.addEventListener('click', function () {
+		musicView = 'grid';
+		closeCtx();
+		renderMusic();
+		updateHeaders();
+	});
+	elBtnMusicZip.addEventListener('click', function (ev) {
+		ev.stopPropagation();
+		var items = zipMenuItems();
+		if (!items.length) return;
+		var r = elBtnMusicZip.getBoundingClientRect();
+		openCtxMenu(r.right - 260, r.bottom + 4, items);
+	});
+	function openCoverZipMenu(ev) {
+		var items = zipMenuItems();
+		if (!items.length) return;
+		ev.preventDefault();
+		ev.stopPropagation();
+		var r = elPlayerCover.getBoundingClientRect();
+		openCtxMenu(r.left, r.bottom + 4, items);
+	}
+	elPlayerCover.addEventListener('click', openCoverZipMenu);
+	elPlayerCover.addEventListener('contextmenu', openCoverZipMenu);
+
+	// Viewer events
+	elBtnViewerClose.addEventListener('click', function () {
+		closeCtx();
+		closeSpriteViewer();
+	});
+	elBtnViewerPrev.addEventListener('click', function (ev) {
+		ev.stopPropagation();
+		stepViewer(-1);
+	});
+	elBtnViewerNext.addEventListener('click', function (ev) {
+		ev.stopPropagation();
+		stepViewer(1);
+	});
+	elBtnViewerZoomIn.addEventListener('click', function () {
+		zoomViewer(1.25);
+	});
+	elBtnViewerZoomOut.addEventListener('click', function () {
+		zoomViewer(0.8);
+	});
+	elBtnViewerFit.addEventListener('click', function () {
+		if (Math.abs(viewerZoom - 1) < 0.01) {
+			fitViewerSprite();
+		} else {
+			viewerZoom = 1;
+			viewerPanX = 0;
+			viewerPanY = 0;
+			applyViewerTransform();
+		}
+	});
+	elBtnViewerDl.addEventListener('click', function (ev) {
+		ev.stopPropagation();
+		if (!data || viewerIdx < 0 || !data.sprites[viewerIdx]) return;
+		var r = elBtnViewerDl.getBoundingClientRect();
+		openCtxMenu(r.left - 170, r.bottom + 4, spriteMenuItems(data.sprites[viewerIdx]));
+	});
+	elViewerStage.addEventListener('wheel', function (ev) {
+		if (!elViewer.classList.contains('open')) return;
+		ev.preventDefault();
+		zoomViewer(ev.deltaY < 0 ? 1.2 : 0.84);
+	}, { passive: false });
+	elViewerStage.addEventListener('dblclick', function () {
+		if (Math.abs(viewerZoom - 1) < 0.01) fitViewerSprite();
+		else {
+			viewerZoom = 1;
+			viewerPanX = 0;
+			viewerPanY = 0;
+			applyViewerTransform();
+		}
+	});
+	elViewerStage.addEventListener('mousedown', function (ev) {
+		if (ev.button !== 0 || ev.target.closest('button')) return;
+		isDragging = true;
+		dragStartX = ev.clientX;
+		dragStartY = ev.clientY;
+		panStartX = viewerPanX;
+		panStartY = viewerPanY;
+		elViewerStage.classList.add('dragging');
+	});
+	elViewerStage.addEventListener('contextmenu', function (ev) {
+		if (!elViewer.classList.contains('open') || ev.target.closest('button')) return;
+		if (!data || viewerIdx < 0 || !data.sprites[viewerIdx]) return;
+		ev.preventDefault();
+		ev.stopPropagation();
+		openCtxMenu(ev.clientX, ev.clientY, spriteMenuItems(data.sprites[viewerIdx]));
+	});
+	window.addEventListener('mousemove', function (ev) {
+		if (!isDragging) return;
+		viewerPanX = panStartX + (ev.clientX - dragStartX);
+		viewerPanY = panStartY + (ev.clientY - dragStartY);
+		applyViewerTransform();
+	});
+	window.addEventListener('mouseup', function () {
+		if (!isDragging) return;
+		isDragging = false;
+		elViewerStage.classList.remove('dragging');
+	});
+
+	// Audio player events
+	elBtnPlay.addEventListener('click', function () {
+		if (currentSoundIdx < 0 && data && data.sounds.length) {
+			playSoundAt(0);
+		} else {
+			elAudio.play().catch(function () {});
+		}
+	});
+	elBtnPause.addEventListener('click', function () {
+		elAudio.pause();
+	});
+	elBtnNext.addEventListener('click', function () {
+		if (!data || !data.sounds.length) return;
+		playSoundAt((currentSoundIdx + 1) % data.sounds.length);
+	});
+
+	elAudio.addEventListener('play', function () {
+		elBtnPlay.classList.add('playing');
+		elBtnPause.classList.remove('playing');
+	});
+	elAudio.addEventListener('pause', function () {
+		elBtnPlay.classList.remove('playing');
+		elBtnPause.classList.add('playing');
+	});
+	elAudio.addEventListener('timeupdate', function () {
+		if (isSeeking) return;
+		var dur = elAudio.duration;
+		var cur = elAudio.currentTime;
+		if (dur && isFinite(dur)) {
+			setSeekVisual((cur / dur) * 100);
+			elTime.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+		} else {
+			elTime.textContent = fmtTime(cur) + ' / --:--';
+		}
+	});
+	elAudio.addEventListener('ended', function () {
+		if (data && data.sounds.length > 1) {
+			playSoundAt((currentSoundIdx + 1) % data.sounds.length);
+		}
+	});
+	elSeek.addEventListener('input', function () {
+		isSeeking = true;
+		setSeekVisual(elSeek.value);
+		var dur = elAudio.duration;
+		if (dur && isFinite(dur)) {
+			elTime.textContent = fmtTime((elSeek.value / 100) * dur) + ' / ' + fmtTime(dur);
+		}
+	});
+	elSeek.addEventListener('change', function () {
+		var dur = elAudio.duration;
+		if (dur && isFinite(dur)) {
+			elAudio.currentTime = (elSeek.value / 100) * dur;
+		}
+		isSeeking = false;
+	});
+
+	document.addEventListener('click', closeCtx);
+	window.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') {
+			if (elCtx.classList.contains('open')) {
+				closeCtx();
+			} else if (elViewer.classList.contains('open')) {
+				closeSpriteViewer();
+			}
+			return;
+		}
+		if (!elViewer.classList.contains('open')) return;
+		if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1); }
+		else if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1); }
+		else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomViewer(1.25); }
+		else if (e.key === '-') { e.preventDefault(); zoomViewer(0.8); }
+		else if (e.key === '0') { e.preventDefault(); fitViewerSprite(); }
+	});
+	window.addEventListener('message', function (e) {
+		var msg = e.data;
+		if (!msg || typeof msg !== 'object') return;
+		if (msg.type === 'nitrome:set-lang' && msg.lang && TEXT[msg.lang]) {
+			lang = msg.lang;
+			document.documentElement.lang = lang;
+			render();
+			if (elViewer.classList.contains('open') && data && data.sprites[viewerIdx]) {
+				var sp = data.sprites[viewerIdx];
+				elViewerMeta.textContent = sp.width + '×' + sp.height + ' • ' + sp.orig_fmt + ' • ' + (viewerIdx + 1) + ' / ' + data.sprites.length;
+			}
+		} else if (msg.type === 'nitrome:rip-game') {
+			loadGame(msg.game || '', msg.title || msg.game || '');
+		}
+	});
+
+	// Paleta gris azulada coherente con la ventana Extra (mantiene el estilo pixel-art del combobox)
+	var RIPPED_SLATE_THEME = {
+		barTop: '#5E7C8C',
+		barBottom: '#394B59',
+		barShine: '#9BB5C3',
+		border: '#141D24',
+		titleOutline: '#141D24'
+	};
+	if (window.NitromeCombobox && typeof window.NitromeCombobox.applyTheme === 'function') {
+		window.NitromeCombobox.applyTheme(RIPPED_SLATE_THEME);
+	}
+
+	setSeekVisual(0);
+	if (currentGame) {
+		loadGame(currentGame, currentTitle);
+	} else {
+		updateHeaders();
+	}
+})();
+</script>
+</body>
+</html>
