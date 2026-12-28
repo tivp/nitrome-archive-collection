@@ -54,7 +54,7 @@ cargo build --release --manifest-path nitrome-browser/Cargo.toml
 ```
 
 El ejecutable compilado se generará en:
-`nitrome-browser/target/release/Nitrome Archive Collection.exe`
+`nitrome-browser/target/release/nitrome-browser.exe` *(puedes renombrarlo a `Nitrome Archive Collection.exe`)*.
 
 También puedes levantar solo el servidor HTTP local (útil para desarrollo):
 
