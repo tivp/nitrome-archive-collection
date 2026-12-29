@@ -422,6 +422,17 @@ fn handle_ripped_api(req: Request, path: &str, query: &str, site_root: &Path) {
                 }
             }
         }
+        "/__api__/ripped/sprites-zip" => {
+            let fmt = params.get("fmt").map(|s| s.as_str()).unwrap_or("original");
+            match ripper::build_sprites_zip(&extracted, fmt) {
+                Ok((bytes, filename)) => {
+                    respond_vec(req, bytes, "application/zip", Some(&filename), false);
+                }
+                Err(msg) => {
+                    respond_string(req, 404, msg, "text/plain; charset=utf-8");
+                }
+            }
+        }
         _ => {
             respond_string(req, 404, "Endpoint desconocido".to_string(), "text/plain; charset=utf-8");
         }

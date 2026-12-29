@@ -1,62 +1,94 @@
-# Nitrome Archive Collection
+<div align="center">
+  <img width="306" height="150" alt="Nitrome Archive Collection" src="img/nitrome_logo.png" />
 
-![Release](https://img.shields.io/badge/release-v1.0.0-ff8d22?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=flat-square)
-![Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20WebView2-dea584?style=flat-square)
-![Ruffle](https://img.shields.io/badge/emulator-Ruffle%20WASM-37528c?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-4caf50?style=flat-square)
+  # Nitrome Archive Collection
 
-Lanzador de escritorio, interfaz pixel-art inspirada en **Nitrome.com** y extractor multimedia de SWF (**sprites + música**) construido con **Rust**, **WebView2** (`tao`/`wry`) y **Ruffle WebAssembly** embebido.
+  ![Versión](https://img.shields.io/badge/versión-1.0.0-ff8d22?style=flat-square)
+  ![Plataforma](https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square)
+  ![Motor](https://img.shields.io/badge/Rust-WebView2-dea584?style=flat-square)
+  ![Emulador](https://img.shields.io/badge/Ruffle-WASM-37528c?style=flat-square)
+  ![Licencia](https://img.shields.io/badge/Licencia-MIT-4caf50?style=flat-square)
 
-> **Importante:** Este repositorio y sus *releases* **NO incluyen ningún archivo `.swf` ni datos de juegos protegidos por derechos de autor**. Debes añadir tus propios archivos `.swf` obtenidos legalmente en la carpeta `swf/`.
+  [Qué tiene](#qué-es-lo-que-tiene) · [Fuentes](#de-dónde-salió-cada-cosa) · [Descargo](#descargo-de-responsabilidad) · [Instalación](#cómo-instalar-y-ejecutar)
+</div>
 
----
+Nitrome Archive Collection es un lanzador de escritorio gratuito para Windows basado en `Nitrome.123`, con interfaz pixel-art fiel a **Nitrome.com**, emulador **Ruffle** embebido y un extractor integrado de **sprites y música** desde archivos `.swf`.
 
-## ✨ Características principales
-
-- **Reproductor Flash offline integrado (Ruffle WASM)**
-  - Ejecuta los juegos al instante sin instalar plugins ni depender del navegador del sistema.
-  - Pantalla completa sin bordes desde el icono pixel-art de la barra de título (salida con `Esc`).
-- **Interfaz auténtica Nitrome.com multi-tema y multi-idioma**
-  - **23 temas** incluidos: 14 clásicos de `Nitrome.123 (proyecto Ruso)` y 9 temas oficiales de `Nitrome.com (con ventana)`.
-  - Combobox de idioma, menú contextual y barra de búsqueda pixel-art generados dinámicamente con *palette-swap* en `<canvas>` según el tema activo.
-  - Soporte completo en **Español**, **English** y **Русский**.
-- **Ventana Extra — Ripper de Sprites y Música**
-  - **Extracción recursiva:** descomprime SWFs anidados dentro de `DefineBinaryData` (tag 87), recuperando sprites y música ocultos en juegos como *Aquanaut*, *Flash Cat*, *Magic Touch*, *Off The Rails* y *Thin Ice*.
-  - **Sprites:** vista en lista o grilla, visor grande estilo Windows Photos (zoom, arrastre, navegación con flechas), descarga en formato original o PNG y botón **«Copiar en el portapapeles»**.
-  - **Música y audio:** soporte para `MP3`, `WAV`, `ADPCM`, `OGG`, `FLAC`, **Nellymoser / Speex** (decodificados vía `ffmpeg`) y archivos tracker/MIDI (`XM`, `IT`, `S3M`, `MOD`, `MID`).
-  - **Reproductor estilo Winamp:** carátula del juego integrada, barra de progreso sincronizada y menú de descarga inteligente (oculta conversiones redundantes al mismo formato original).
-  - **Exportador ZIP:** descarga en un clic con nombres y bytes **100% originales** + `cover.png`:
-    - **OST (>30s):** solo pistas mayores a 30 segundos + `cover.png`.
-    - **Todo original:** todos los audios del SWF intactos + `cover.png`.
+No incluye ningún archivo `.swf` ni datos de juegos protegidos: cada usuario debe añadir sus propios `.swf` obtenidos legalmente en la carpeta `swf/`.
 
 ---
 
-## 📦 Descarga e instalación (`v1.0.0`)
+## Qué es lo que tiene
+
+| # | Función | Qué hace |
+| :-: | :--- | :--- |
+| 1 | Ruffle offline integrado | Ejecuta juegos Flash al instante mediante Ruffle WebAssembly embebido dentro del ejecutable, sin instalar plugins ni depender del navegador del sistema. |
+| 2 | Pantalla completa | Alterna pantalla completa sin bordes desde el icono pixel-art de la barra de título y sale al instante con `Esc`. |
+| 3 | Modo suspender y reanudar | Cambia libremente entre **Juegos**, **Extra** e **Inicio**: congela el juego al abrir Extra, pausa el audio de Extra al volver a Juegos y reanuda donde quedaste. Volver a hacer clic en un juego lo reinicia desde cero. |
+| 4 | 23 temas auténticos | Incluye 14 temas clásicos de `Nitrome.123 (proyecto Ruso)` y 9 temas oficiales de `Nitrome.com (con ventana)` divididos con cintas 3D y nombres originales en inglés. |
+| 5 | Interfaz pixel-art reactiva | Combobox de idioma, menú contextual, títulos en fuente bitmap HD y buscador se colorean dinámicamente (*palette-swap*) según el tema activo. |
+| 6 | Multi-idioma | Soporte completo en **Español**, **English** y **Русский** con búsqueda instantánea en tiempo real. |
+| 7 | Ripper recursivo (tag 87) | Panel **Extra** dividido en Sprites y Música capaz de extraer SWFs anidados dentro de `DefineBinaryData` (recuperando recursos ocultos en juegos como *Aquanaut*, *Flash Cat*, *Magic Touch*, *Off The Rails* y *Thin Ice*). |
+| 8 | Visor de sprites y portapapeles | Vista de lista o grilla, visor grande estilo Windows Photos (zoom, arrastre y navegación con flechas), descarga inteligente y botón **Copiar en el portapapeles**. |
+| 9 | Reproductor de música estilo Winamp | Muestra la carátula del juego sin marco extra, nombre de la pista y especificaciones (`FMT, kHz, kbps, Stereo/Mono`), barra de progreso y decodificación de `MP3`, `WAV`, `ADPCM`, `OGG`, `FLAC`, `XM`, `IT`, `S3M`, `MOD`, `MID` y **Nellymoser / Speex** vía `ffmpeg`. |
+| 10 | Exportador ZIP inteligente | Botón **ZIP** tanto en **Sprites** (originales o todos como PNG) como en **Música** (OST `>30s` o todo original + `cover.png`). Si solo hay una opción disponible, inicia la descarga al instante sin abrir menú. |
+| 11 | Descargas limpias en WebView2 | Las descargas se gestionan vía `fetch` + `Blob` y diálogo nativo de guardado, evitando pantallas en negro o navegación accidental del panel. |
+| 12 | Ejecutable nativo en Rust | Servidor HTTP local embebido, icono oficial de Nitrome y ventana nativa ligera con `tao` / `wry` sin dependencias externas. |
+
+---
+
+## De dónde salió cada cosa
+
+### Base propia y fork
+
+| Qué aporta | Proyecto | Autor |
+| :--- | :--- | :--- |
+| Estructura original de catálogo, carátulas, descripciones y temas clásicos | `Nitrome.123` (`ver.2013-06a`) | `~druuge~` |
+| Fork independiente, interfaz Nitrome.com multi-idioma, navegador Rust/WebView2 y extractor **Extra** | `nitrome-archive-collection` | `tivp` |
+
+### Motores y librerías
+
+| Componente | Herramienta o librería | Licencia / uso |
+| :--- | :--- | :--- |
+| Emulador Flash embebido | [Ruffle](https://github.com/ruffle-rs/ruffle) (WebAssembly) | MIT / Apache-2.0 |
+| Ventana y WebView2 nativo | [`tao`](https://github.com/tauri-apps/tao), [`wry`](https://github.com/tauri-apps/wry) y [`rfd`](https://github.com/PolyMeilex/rfd) | Apache-2.0 / MIT |
+| Servidor local y extracción SWF | [`tiny_http`](https://github.com/tiny-http/tiny-http), [`swf`](https://github.com/ruffle-rs/ruffle/tree/master/swf), [`image`](https://github.com/image-rs/image), [`flate2`](https://github.com/rust-lang/flate2) y [`serde`](https://github.com/serde-rs/serde) | MIT / Apache-2.0 |
+| Interfaz clásica del catálogo | `jQuery 1.9.1`, `jQuery Mousewheel` y `jScrollPane` | MIT |
+| Decodificación y conversión opcional | [FFmpeg](https://ffmpeg.org/) (detectado desde `PATH`) | LGPL / GPL (externo, no embebido) |
+
+---
+
+## Descargo de responsabilidad
+
+Nitrome Archive Collection es una herramienta independiente de código abierto nacida como fork del proyecto comunitario `Nitrome.123`, diseñada para preservar la interfaz clásica y facilitar la inspección local de recursos `.swf` propios.
+
+Las librerías incluidas conservan sus licencias originales MIT y Apache-2.0. Si algún autor detecta un error o desea solicitar cambios, puede abrir un Issue en el repositorio.
+
+> [!IMPORTANT]
+> Este repositorio y sus *releases* **NO incluyen, alojan ni distribuyen ningún archivo `.swf` ni material de juego protegido**. Todos los derechos de los juegos, marcas, personajes y gráficos originales pertenecen a Nitrome Ltd. y sus respectivos propietarios.
+
+---
+
+## Cómo instalar y ejecutar
 
 1. Ve a la pestaña **[Releases](https://github.com/tivp/nitrome-archive-collection/releases/tag/v1.0.0)**.
-2. Descarga **`Nitrome-Archive-Collection-v1.0.0-win64-portable.zip`** (recomendado) y extráelo en una carpeta.
+2. Descarga **`Nitrome-Archive-Collection-v1.0.0-win64-portable.zip`** y extráelo en una carpeta.
 3. Coloca tus propios archivos `.swf` dentro de la subcarpeta `swf/` respetando las rutas esperadas por `index.html`.
 4. Ejecuta **`Nitrome Archive Collection.exe`**.
 
-> **Opcional (`ffmpeg`):** Si deseas reproducir/convertir audio **Nellymoser / Speex** o transcodificar entre `MP3` y `WAV`, asegúrate de tener `ffmpeg` disponible en tu `PATH`.
+> [!TIP]
+> Para reproducir audio **Nellymoser / Speex** o convertir pistas entre `MP3` y `WAV`, instala `ffmpeg` y asegúrate de tenerlo disponible en tu `PATH`.
 
----
+### Compilar desde el código fuente
 
-## 🛠️ Compilar desde el código fuente
-
-Requisitos:
-- **Rust** (toolchain MSVC en Windows)
-- **WebView2 Runtime** (incluido en Windows 10/11)
+Requisitos: **Rust** (toolchain MSVC en Windows) y **WebView2 Runtime** (incluido en Windows 10/11).
 
 ```powershell
 cargo build --release --manifest-path nitrome-browser/Cargo.toml
+Copy-Item -Force nitrome-browser/target/release/nitrome-browser.exe "nitrome-browser/target/release/Nitrome Archive Collection.exe"
 ```
 
-El ejecutable compilado se generará en:
-`nitrome-browser/target/release/nitrome-browser.exe` *(puedes renombrarlo a `Nitrome Archive Collection.exe`)*.
-
-También puedes levantar solo el servidor HTTP local (útil para desarrollo):
+Para ejecutar solo el servidor HTTP local durante desarrollo:
 
 ```powershell
 cargo run --manifest-path nitrome-browser/Cargo.toml -- --serve-only=18080
@@ -64,18 +96,6 @@ cargo run --manifest-path nitrome-browser/Cargo.toml -- --serve-only=18080
 
 ---
 
-## English Summary
-
-**Nitrome Archive Collection** is a Windows desktop launcher and SWF asset archive viewer forked from `Nitrome.123`, powered by **Rust**, **tao/wry (WebView2)**, and embedded **Ruffle WASM**. It features 23 skins (classic + Nitrome.com windowed mode), dynamic pixel-art UI, full `ES`/`EN`/`RU` localization, and a built-in two-pane **Extra** ripper for extracting sprites and audio (including nested SWFs inside `DefineBinaryData`, Nellymoser/Speex decoding via `ffmpeg`, clipboard copy, Winamp-style player with game cover art, and original/OST ZIP export).
-
-**No `.swf` game files are included in this repository or its releases.**
-
----
-
-## ⚠️ Aviso legal / Disclaimer
-
-Este proyecto es una herramienta independiente de código abierto inspirada en el proyecto comunitario `Nitrome.123`. **No distribuye ni aloja ningún archivo `.swf` ni material de juego propiedad de Nitrome Ltd.** Todos los derechos de los juegos, marcas y gráficos originales pertenecen a sus respectivos propietarios.
-
-## 📄 Licencia
+## Licencia
 
 Distribuido bajo la licencia [MIT](LICENSE). Los archivos embebidos de Ruffle en `nitrome-browser/assets/ruffle/` conservan sus licencias originales Apache-2.0 / MIT.

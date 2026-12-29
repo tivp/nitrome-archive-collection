@@ -59,8 +59,8 @@
 		.sp-play          { width: 14px; height: 14px; background-position: -4px -34px; }
 		.sp-pause         { width: 14px; height: 14px; background-position: -24px -34px; }
 		.sp-next          { width: 14px; height: 14px; background-position: -44px -34px; }
-		.sp-note          { width: 16px; height: 16px; background-position: -64px -34px; }
-		.sp-note-gold     { width: 16px; height: 16px; background-position: -86px -34px; }
+		.sp-note          { width: 16px; height: 13px; background-position: -285px -35px; }
+		.sp-note-gold     { width: 16px; height: 13px; background-position: -309px -35px; }
 		.sp-list          { width: 16px; height: 14px; background-position: -108px -34px; }
 		.sp-grid          { width: 14px; height: 14px; background-position: -130px -34px; }
 		.sp-download      { width: 14px; height: 14px; background-position: -194px -34px; }
@@ -175,41 +175,82 @@
 			font-size: 11px;
 		}
 
-		/* Reproductor de música (siempre visible en el panel derecho) */
+		/* Reproductor de música (2 filas estilo AIMP/Winamp) */
 		.player-bar {
 			display: flex;
-			align-items: center;
-			gap: 8px;
+			flex-direction: column;
+			gap: 7px;
 			margin: 0 2px 6px;
-			padding: 5px 7px;
+			padding: 6px 8px;
 			border: 6px solid transparent;
 			border-image: url('../img/ripped_ui/frame_player.png') 6 fill / 6px stretch;
 			image-rendering: pixelated;
 			flex-shrink: 0;
 		}
+		.player-now {
+			display: flex;
+			align-items: stretch;
+			gap: 10px;
+			min-width: 0;
+		}
 		.player-cover {
-			width: 40px;
-			height: 40px;
+			width: 52px;
+			height: 52px;
 			flex-shrink: 0;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			border: 4px solid transparent;
-			border-image: url('../img/ripped_ui/frame_note.png') 4 fill / 4px stretch;
-			image-rendering: pixelated;
-			overflow: hidden;
+			padding: 0;
+			border: 0;
+			background: transparent;
 			cursor: pointer;
-			background: #1B2730;
+		}
+		.player-cover:has(img[src=""]) {
+			display: none;
 		}
 		.player-cover img {
 			width: 100%;
 			height: 100%;
-			object-fit: cover;
+			object-fit: contain;
 			image-rendering: pixelated;
 			display: block;
 		}
 		.player-cover img[src=""] {
 			display: none;
+		}
+		.player-now-info {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			padding: 2px 0;
+			text-align: left;
+		}
+		.player-track-title {
+			font-size: 16px;
+			font-weight: 600;
+			line-height: 1.15;
+			color: #FFFFFF;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.player-track-specs {
+			font-size: 11px;
+			line-height: 1.15;
+			color: #B8CCD8;
+			text-shadow: 1px 1px 0 #141D24;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.player-controls {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			min-width: 0;
 		}
 		.player-btns {
 			display: flex;
@@ -417,8 +458,8 @@
 			display: block;
 		}
 		.music-icon {
-			width: 36px;
-			height: 36px;
+			width: 37px;
+			height: 37px;
 			flex-shrink: 0;
 			display: flex;
 			align-items: center;
@@ -427,9 +468,12 @@
 			border-image: url('../img/ripped_ui/frame_note.png') 5 fill / 5px stretch;
 			image-rendering: pixelated;
 		}
+		.music-icon .ui-sp {
+			transform: translateX(-1px);
+		}
 		.music-card .music-icon {
-			width: 44px;
-			height: 44px;
+			width: 45px;
+			height: 45px;
 		}
 		.music-icon .ico-active { display: none; }
 		.asset-row.active .music-icon .ico-normal,
@@ -727,6 +771,9 @@
 				</div>
 				<div class="header-controls">
 					<div class="btn-group">
+						<button id="btnSpritesZip" class="px-btn zip-btn" type="button" title="Descargar sprites en ZIP" disabled>
+							<span class="ui-sp sp-download"></span><span>ZIP</span>
+						</button>
 						<button id="btnSpritesList" class="px-btn active" type="button" title="Vista de lista">
 							<span class="ui-sp sp-list"></span>
 						</button>
@@ -768,31 +815,38 @@
 				</div>
 			</div>
 			<div id="playerBar" class="player-bar">
-				<div id="playerCover" class="player-cover" title="Carátula del juego (clic para descargar ZIP)">
-					<img id="playerCoverImg" src="" alt="" />
-				</div>
-				<div class="player-btns">
-					<button id="btnPlay" class="player-btn" type="button" title="Reproducir">
-						<span class="ui-sp sp-play"></span>
-					</button>
-					<button id="btnPause" class="player-btn" type="button" title="Pausa">
-						<span class="ui-sp sp-pause"></span>
-					</button>
-					<button id="btnNext" class="player-btn" type="button" title="Siguiente">
-						<span class="ui-sp sp-next"></span>
-					</button>
-				</div>
-				<div class="player-progress-wrap">
-					<div class="px-slider">
-						<div class="px-slider-track">
-							<div id="seekFill" class="px-slider-fill"></div>
-						</div>
-						<span id="seekKnob" class="ui-sp sp-knob px-slider-knob"></span>
-						<input id="seekBar" class="px-slider-input" type="range" min="0" max="100" value="0" step="0.1" />
+				<div class="player-now">
+					<div id="playerCover" class="player-cover" title="Carátula del juego (clic para descargar ZIP)">
+						<img id="playerCoverImg" src="" alt="" />
 					</div>
-					<div class="player-meta">
-						<span id="timeLabel">00:00 / 00:00</span>
-						<span id="trackLabel" class="player-track-name">—</span>
+					<div class="player-now-info">
+						<div id="trackLabel" class="player-track-title">—</div>
+						<div id="trackSpecs" class="player-track-specs">—</div>
+					</div>
+				</div>
+				<div class="player-controls">
+					<div class="player-btns">
+						<button id="btnPlay" class="player-btn" type="button" title="Reproducir">
+							<span class="ui-sp sp-play"></span>
+						</button>
+						<button id="btnPause" class="player-btn" type="button" title="Pausa">
+							<span class="ui-sp sp-pause"></span>
+						</button>
+						<button id="btnNext" class="player-btn" type="button" title="Siguiente">
+							<span class="ui-sp sp-next"></span>
+						</button>
+					</div>
+					<div class="player-progress-wrap">
+						<div class="px-slider">
+							<div class="px-slider-track">
+								<div id="seekFill" class="px-slider-fill"></div>
+							</div>
+							<span id="seekKnob" class="ui-sp sp-knob px-slider-knob"></span>
+							<input id="seekBar" class="px-slider-input" type="range" min="0" max="100" value="0" step="0.1" />
+						</div>
+						<div class="player-meta">
+							<span id="timeLabel">00:00 / 00:00</span>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -843,6 +897,10 @@
 			tipList: 'Vista de lista',
 			tipGrid: 'Vista de cuadrícula',
 			tipZip: 'Descargar música en ZIP',
+			tipSpritesZip: 'Descargar sprites en ZIP',
+			zipSpritesAll: function (n) { return 'Descargar todos los sprites (' + n + ')'; },
+			zipSpritesOrig: function (n) { return 'Descargar originales (' + n + ')'; },
+			zipSpritesPng: function (n) { return 'Descargar todos como PNG (' + n + ')'; },
 			tipCover: 'Carátula del juego (clic para descargar ZIP)',
 			zipOst: function (n) { return 'Descargar OST (>30s, ' + n + ') + cover.png'; },
 			zipAll: function (n) { return 'Descargar todo original (' + n + ') + cover.png'; },
@@ -855,6 +913,8 @@
 			dlOrig: 'Descargar original',
 			dlMp3: 'Descargar como MP3',
 			dlWav: 'Descargar como WAV',
+			dlPreparing: 'Preparando descarga...',
+			dlError: 'No se pudo descargar',
 			copyClip: 'Copiar en el portapapeles',
 			copiedMsg: 'Imagen copiada al portapapeles',
 			copyErrMsg: 'No se pudo copiar al portapapeles',
@@ -878,6 +938,10 @@
 			tipList: 'List view',
 			tipGrid: 'Grid view',
 			tipZip: 'Download music as ZIP',
+			tipSpritesZip: 'Download sprites as ZIP',
+			zipSpritesAll: function (n) { return 'Download all sprites (' + n + ')'; },
+			zipSpritesOrig: function (n) { return 'Download all original (' + n + ')'; },
+			zipSpritesPng: function (n) { return 'Download all as PNG (' + n + ')'; },
 			tipCover: 'Game cover (click to download ZIP)',
 			zipOst: function (n) { return 'Download OST (>30s, ' + n + ') + cover.png'; },
 			zipAll: function (n) { return 'Download all original (' + n + ') + cover.png'; },
@@ -890,6 +954,8 @@
 			dlOrig: 'Download original',
 			dlMp3: 'Download as MP3',
 			dlWav: 'Download as WAV',
+			dlPreparing: 'Preparing download...',
+			dlError: 'Download failed',
 			copyClip: 'Copy to clipboard',
 			copiedMsg: 'Image copied to clipboard',
 			copyErrMsg: 'Failed to copy to clipboard',
@@ -913,6 +979,10 @@
 			tipList: 'Список',
 			tipGrid: 'Сетка',
 			tipZip: 'Скачать музыку в ZIP',
+			tipSpritesZip: 'Скачать спрайты в ZIP',
+			zipSpritesAll: function (n) { return 'Скачать все спрайты (' + n + ')'; },
+			zipSpritesOrig: function (n) { return 'Скачать всё оригинал (' + n + ')'; },
+			zipSpritesPng: function (n) { return 'Скачать всё как PNG (' + n + ')'; },
 			tipCover: 'Обложка игры (клик для ZIP)',
 			zipOst: function (n) { return 'Скачать OST (>30с, ' + n + ') + cover.png'; },
 			zipAll: function (n) { return 'Скачать всё оригинал (' + n + ') + cover.png'; },
@@ -925,6 +995,8 @@
 			dlOrig: 'Скачать оригинал',
 			dlMp3: 'Скачать как MP3',
 			dlWav: 'Скачать как WAV',
+			dlPreparing: 'Подготовка загрузки...',
+			dlError: 'Ошибка загрузки',
 			copyClip: 'Копировать в буфер',
 			copiedMsg: 'Изображение скопировано в буфер',
 			copyErrMsg: 'Не удалось скопировать',
@@ -969,6 +1041,7 @@
 	var elSpritesCanvas = document.getElementById('spritesTitleCanvas');
 	var elSpritesText = document.getElementById('spritesTitleText');
 	var elSpritesSub = document.getElementById('spritesSubtitle');
+	var elBtnSpritesZip = document.getElementById('btnSpritesZip');
 	var elBtnSpritesList = document.getElementById('btnSpritesList');
 	var elBtnSpritesGrid = document.getElementById('btnSpritesGrid');
 	var elSpritesContent = document.getElementById('spritesContent');
@@ -989,6 +1062,7 @@
 	var elSeekKnob = document.getElementById('seekKnob');
 	var elTime = document.getElementById('timeLabel');
 	var elTrack = document.getElementById('trackLabel');
+	var elTrackSpecs = document.getElementById('trackSpecs');
 	var elBtnPlay = document.getElementById('btnPlay');
 	var elBtnPause = document.getElementById('btnPause');
 	var elBtnNext = document.getElementById('btnNext');
@@ -1014,6 +1088,8 @@
 	var TRI_HTML = '<span class="ui-sp sp-play-tri ico-normal"></span><span class="ui-sp sp-play-tri-gold ico-active"></span>';
 	var elToast = document.getElementById('toast');
 	var toastTimer = null;
+	var isSuspended = false;
+	var resumeAudioOnUnsuspend = false;
 
 	function showToast(msg) {
 		if (!elToast) return;
@@ -1047,12 +1123,38 @@
 	}
 
 	function triggerDownload(url) {
-		var a = document.createElement('a');
-		a.href = url;
-		a.style.display = 'none';
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
+		var d = t();
+		var isZip = url.indexOf('-zip') !== -1;
+		if (isZip) showToast(d.dlPreparing);
+		fetch(url).then(function (r) {
+			if (!r.ok) {
+				return r.text().then(function (msg) {
+					throw new Error((msg || ('HTTP ' + r.status)).trim());
+				});
+			}
+			var cd = r.headers.get('Content-Disposition') || '';
+			var m = cd.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+			var fname = m ? m[1] : (isZip ? 'download.zip' : 'download');
+			try { fname = decodeURIComponent(fname); } catch (e) {}
+			return r.blob().then(function (blob) {
+				return { blob: blob, fname: fname };
+			});
+		}).then(function (res) {
+			var blobUrl = URL.createObjectURL(res.blob);
+			var a = document.createElement('a');
+			a.href = blobUrl;
+			a.download = res.fname;
+			a.style.display = 'none';
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			setTimeout(function () {
+				URL.revokeObjectURL(blobUrl);
+			}, 60000);
+		}).catch(function (err) {
+			var detail = err && err.message ? ': ' + err.message : '';
+			showToast(d.dlError + detail);
+		});
 	}
 
 	function setActiveCtxItem(idx) {
@@ -1066,6 +1168,12 @@
 	}
 
 	function openCtxMenu(x, y, items) {
+		if (!items || !items.length) return;
+		if (items.length === 1) {
+			closeCtx();
+			items[0].onClick();
+			return;
+		}
 		elCtx.innerHTML = '';
 		items.forEach(function (item, idx) {
 			var btn = document.createElement('button');
@@ -1128,6 +1236,8 @@
 		elBtnSpritesGrid.classList.toggle('active', spritesView === 'grid');
 		elBtnSpritesList.title = d.tipList;
 		elBtnSpritesGrid.title = d.tipGrid;
+		elBtnSpritesZip.title = d.tipSpritesZip;
+		elBtnSpritesZip.disabled = !data || !data.sprites || !data.sprites.length;
 
 		elBtnMusicList.classList.toggle('active', musicView === 'list');
 		elBtnMusicGrid.classList.toggle('active', musicView === 'grid');
@@ -1314,6 +1424,23 @@
 		applyViewerTransform();
 	}
 
+	function formatTrackSpecs(snd) {
+		if (!snd) return '—';
+		var parts = [];
+		if (snd.orig_fmt) parts.push(String(snd.orig_fmt).toUpperCase());
+		if (snd.sample_rate > 0) {
+			var khz = Math.round(snd.sample_rate / 1000);
+			parts.push((khz > 0 ? khz : (snd.sample_rate / 1000).toFixed(1)) + ' kHz');
+		}
+		if (snd.orig_size > 0 && snd.duration_sec > 0.05) {
+			var kbps = Math.max(1, Math.round((snd.orig_size * 8) / snd.duration_sec / 1000));
+			parts.push(kbps + ' kbps');
+		}
+		if (snd.channels === 1) parts.push('Mono');
+		else if (snd.channels >= 2) parts.push('Stereo');
+		return parts.length ? parts.join(', ') : '—';
+	}
+
 	function playSoundAt(idx) {
 		if (!data || !data.sounds.length) return;
 		if (idx < 0 || idx >= data.sounds.length) return;
@@ -1322,7 +1449,8 @@
 		currentSoundIdx = idx;
 		var g = encodeURIComponent(currentGame);
 		elAudio.src = '/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=play';
-		elTrack.textContent = snd.name + '.' + snd.orig_ext;
+		elTrack.textContent = snd.name;
+		elTrackSpecs.textContent = formatTrackSpecs(snd);
 		elTime.textContent = '00:00 / ' + fmtTime(snd.duration_sec);
 		setSeekVisual(0);
 		elAudio.play().catch(function () {});
@@ -1488,6 +1616,9 @@
 			return;
 		}
 		if (!data) return;
+		if (currentSoundIdx < 0 && elTrackSpecs && data.sounds) {
+			elTrackSpecs.textContent = t().countSounds(data.sounds.length);
+		}
 		renderSprites();
 		renderMusic();
 	}
@@ -1497,6 +1628,44 @@
 		var base = clean.split('/').pop() || '';
 		var stem = base.replace(/\.swf$/i, '');
 		return stem ? '../img/ico/ico_' + stem + '.png' : '';
+	}
+
+	function spritesZipMenuItems() {
+		var d = t();
+		if (!data || !data.sprites || !data.sprites.length) return [];
+		var g = encodeURIComponent(currentGame);
+		var n = data.sprites.length;
+		var hasNonPng = false;
+		for (var i = 0; i < n; i++) {
+			if (String(data.sprites[i].orig_ext || '').toLowerCase() !== 'png') {
+				hasNonPng = true;
+				break;
+			}
+		}
+		if (hasNonPng) {
+			return [
+				{
+					label: d.zipSpritesOrig(n),
+					onClick: function () {
+						triggerDownload('/__api__/ripped/sprites-zip?game=' + g + '&fmt=original');
+					}
+				},
+				{
+					label: d.zipSpritesPng(n),
+					onClick: function () {
+						triggerDownload('/__api__/ripped/sprites-zip?game=' + g + '&fmt=png');
+					}
+				}
+			];
+		}
+		return [
+			{
+				label: d.zipSpritesAll(n),
+				onClick: function () {
+					triggerDownload('/__api__/ripped/sprites-zip?game=' + g + '&fmt=original');
+				}
+			}
+		];
 	}
 
 	function zipMenuItems() {
@@ -1533,7 +1702,8 @@
 		closeSpriteViewer();
 		elAudio.pause();
 		elAudio.removeAttribute('src');
-		elTrack.textContent = '—';
+		elTrack.textContent = currentTitle || '—';
+		elTrackSpecs.textContent = '—';
 		elTime.textContent = '00:00 / 00:00';
 		setSeekVisual(0);
 		elPlayerCoverImg.setAttribute('src', gameCoverUrl(gameRel));
@@ -1568,6 +1738,13 @@
 			});
 	}
 
+	elBtnSpritesZip.addEventListener('click', function (ev) {
+		ev.stopPropagation();
+		var items = spritesZipMenuItems();
+		if (!items.length) return;
+		var r = elBtnSpritesZip.getBoundingClientRect();
+		openCtxMenu(r.right - 240, r.bottom + 4, items);
+	});
 	elBtnSpritesList.addEventListener('click', function () {
 		spritesView = 'list';
 		closeCtx();
@@ -1771,7 +1948,24 @@
 				var sp = data.sprites[viewerIdx];
 				elViewerMeta.textContent = sp.width + '×' + sp.height + ' • ' + sp.orig_fmt + ' • ' + (viewerIdx + 1) + ' / ' + data.sprites.length;
 			}
+		} else if (msg.type === 'nitrome:suspend') {
+			isSuspended = true;
+			resumeAudioOnUnsuspend = Boolean(!elAudio.paused && elAudio.getAttribute('src'));
+			if (!elAudio.paused) {
+				elAudio.pause();
+			}
+			closeCtx();
+		} else if (msg.type === 'nitrome:resume') {
+			isSuspended = false;
+			if (resumeAudioOnUnsuspend) {
+				resumeAudioOnUnsuspend = false;
+				if (elAudio.getAttribute('src')) {
+					elAudio.play().catch(function () {});
+				}
+			}
 		} else if (msg.type === 'nitrome:rip-game') {
+			isSuspended = false;
+			resumeAudioOnUnsuspend = false;
 			loadGame(msg.game || '', msg.title || msg.game || '');
 		}
 	});

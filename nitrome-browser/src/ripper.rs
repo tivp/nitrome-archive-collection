@@ -1527,3 +1527,44 @@ pub fn build_audio_zip(
     };
     Ok((build_store_zip(&entries), zip_name))
 }
+
+pub fn build_sprites_zip(
+    extracted: &ExtractedGame,
+    fmt: &str,
+) -> Result<(Vec<u8>, String), String> {
+    let as_png = fmt.eq_ignore_ascii_case("png");
+    let mut entries: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut used: HashMap<String, usize> = HashMap::new();
+
+    for s in &extracted.sprites {
+        let (ext, bytes) = if as_png {
+            ("png", &s.png_bytes)
+        } else {
+            (s.orig_ext, &s.orig_bytes)
+        };
+        let base_key = format!("{}.{}", s.name, ext).to_ascii_lowercase();
+        let cnt = used.entry(base_key).or_insert(0);
+        *cnt += 1;
+        let fname = if *cnt == 1 {
+            format!("{}.{}", s.name, ext)
+        } else {
+            format!("{}_{}.{}", s.name, *cnt, ext)
+        };
+        entries.push((fname, bytes.clone()));
+    }
+
+    if entries.is_empty() {
+        return Err("No hay sprites para empaquetar en ZIP.".to_string());
+    }
+
+    let stem = Path::new(&extracted.game)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("game");
+    let zip_name = if as_png {
+        format!("{stem}_sprites_png.zip")
+    } else {
+        format!("{stem}_sprites.zip")
+    };
+    Ok((build_store_zip(&entries), zip_name))
+}
