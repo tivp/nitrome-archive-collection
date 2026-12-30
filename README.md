@@ -16,6 +16,10 @@ Nitrome Archive Collection es un lanzador de escritorio gratuito para Windows ba
 
 No incluye ningún archivo `.swf` ni datos de juegos protegidos: cada usuario debe añadir sus propios `.swf` obtenidos legalmente en la carpeta `swf/`.
 
+<p align="center">
+  <img src="img/demo.gif" alt="Nitrome Archive Collection en acción" width="760" />
+</p>
+
 ---
 
 ## Qué es lo que tiene
