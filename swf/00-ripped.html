@@ -66,8 +66,11 @@
 		.sp-download      { width: 14px; height: 14px; background-position: -194px -34px; }
 		.sp-play-tri      { width: 10px; height: 10px; background-position: -214px -34px; }
 		.sp-play-tri-gold { width: 10px; height: 10px; background-position: -230px -34px; }
-		.sp-knob          { width: 10px; height: 14px; background-position: -246px -34px; }
+		.sp-knob          { width: 11px; height: 14px; background-position: -246px -34px; }
 		.sp-copy          { width: 14px; height: 14px; background-position: -264px -34px; }
+		.sp-repeat-off    { width: 16px; height: 14px; background-position: -60px -54px; }
+		.sp-repeat-once   { width: 16px; height: 14px; background-position: -80px -54px; }
+		.sp-repeat-inf    { width: 16px; height: 14px; background-position: -100px -54px; }
 
 		/* Títulos con fuente oficial Nitrome.com (js/nitrome-font.js) */
 		.nitrome-title-canvas {
@@ -173,6 +176,16 @@
 			padding: 0 7px;
 			gap: 4px;
 			font-size: 11px;
+		}
+		.btn-sep {
+			display: inline-block;
+			width: 2px;
+			height: 20px;
+			margin: 0 3px;
+			background: #141D24;
+			border-right: 1px solid #5B7888;
+			flex-shrink: 0;
+			align-self: center;
 		}
 
 		/* Reproductor de música (2 filas estilo AIMP/Winamp) */
@@ -774,6 +787,7 @@
 						<button id="btnSpritesZip" class="px-btn zip-btn" type="button" title="Descargar sprites en ZIP" disabled>
 							<span class="ui-sp sp-download"></span><span>ZIP</span>
 						</button>
+						<span class="btn-sep" aria-hidden="true"></span>
 						<button id="btnSpritesList" class="px-btn active" type="button" title="Vista de lista">
 							<span class="ui-sp sp-list"></span>
 						</button>
@@ -805,6 +819,7 @@
 						<button id="btnMusicZip" class="px-btn zip-btn" type="button" title="Descargar música en ZIP" disabled>
 							<span class="ui-sp sp-download"></span><span>ZIP</span>
 						</button>
+						<span class="btn-sep" aria-hidden="true"></span>
 						<button id="btnMusicList" class="px-btn active" type="button" title="Vista de lista">
 							<span class="ui-sp sp-list"></span>
 						</button>
@@ -834,6 +849,9 @@
 						</button>
 						<button id="btnNext" class="player-btn" type="button" title="Siguiente">
 							<span class="ui-sp sp-next"></span>
+						</button>
+						<button id="btnRepeat" class="player-btn" type="button" title="Repetir: desactivado">
+							<span id="repeatIcon" class="ui-sp sp-repeat-off"></span>
 						</button>
 					</div>
 					<div class="player-progress-wrap">
@@ -929,6 +947,9 @@
 			play: 'Reproducir',
 			pause: 'Pausa',
 			nextTrack: 'Siguiente',
+			repeatOff: 'Repetir: desactivado',
+			repeatOnce: 'Repetir: 1 vez',
+			repeatInf: 'Repetir: infinito',
 			countSprites: function (n) { return n + (n === 1 ? ' sprite' : ' sprites'); },
 			countSounds: function (n) { return n + (n === 1 ? ' audio' : ' audios'); }
 		},
@@ -970,6 +991,9 @@
 			play: 'Play',
 			pause: 'Pause',
 			nextTrack: 'Next',
+			repeatOff: 'Repeat: off',
+			repeatOnce: 'Repeat: once',
+			repeatInf: 'Repeat: infinite',
 			countSprites: function (n) { return n + (n === 1 ? ' sprite' : ' sprites'); },
 			countSounds: function (n) { return n + (n === 1 ? ' track' : ' tracks'); }
 		},
@@ -1011,6 +1035,9 @@
 			play: 'Играть',
 			pause: 'Пауза',
 			nextTrack: 'Следующий',
+			repeatOff: 'Повтор: выкл.',
+			repeatOnce: 'Повтор: 1 раз',
+			repeatInf: 'Повтор: бесконечно',
 			countSprites: function (n) { return n + ' спрайтов'; },
 			countSounds: function (n) { return n + ' аудио'; }
 		}
@@ -1026,6 +1053,8 @@
 	var data = null;
 	var currentSoundIdx = -1;
 	var isSeeking = false;
+	var repeatMode = 'off'; // 'off' | 'once' | 'infinite'
+	var repeatOnceLeft = 0;
 
 	// Photo viewer state
 	var viewerIdx = -1;
@@ -1066,6 +1095,8 @@
 	var elBtnPlay = document.getElementById('btnPlay');
 	var elBtnPause = document.getElementById('btnPause');
 	var elBtnNext = document.getElementById('btnNext');
+	var elBtnRepeat = document.getElementById('btnRepeat');
+	var elRepeatIcon = document.getElementById('repeatIcon');
 	var elCtx = document.getElementById('ctxMenu');
 
 	var elViewer = document.getElementById('spriteViewer');
@@ -1107,7 +1138,7 @@
 		var p = Math.max(0, Math.min(100, Number(pct) || 0));
 		elSeek.value = p;
 		elSeekFill.style.width = p > 0 ? 'calc(' + p + '% + 6px)' : '0%';
-		elSeekKnob.style.left = 'calc(' + p + '% - ' + (p * 0.1).toFixed(2) + 'px)';
+		elSeekKnob.style.left = 'calc(' + p + '% - ' + (p * 0.11).toFixed(2) + 'px)';
 	}
 
 	function fmtTime(sec) {
@@ -1250,6 +1281,7 @@
 		elBtnPlay.title = d.play;
 		elBtnPause.title = d.pause;
 		elBtnNext.title = d.nextTrack;
+		updateRepeatUI();
 
 		elBtnViewerZoomOut.title = d.zoomOut;
 		elBtnViewerZoomIn.title = d.zoomIn;
@@ -1441,12 +1473,23 @@
 		return parts.length ? parts.join(', ') : '—';
 	}
 
+	function updateRepeatUI() {
+		var d = t();
+		var label = repeatMode === 'once' ? d.repeatOnce : (repeatMode === 'infinite' ? d.repeatInf : d.repeatOff);
+		var iconClass = repeatMode === 'once' ? 'sp-repeat-once' : (repeatMode === 'infinite' ? 'sp-repeat-inf' : 'sp-repeat-off');
+		elRepeatIcon.className = 'ui-sp ' + iconClass;
+		elBtnRepeat.classList.toggle('playing', repeatMode !== 'off');
+		elBtnRepeat.title = label;
+		elBtnRepeat.setAttribute('aria-label', label);
+	}
+
 	function playSoundAt(idx) {
 		if (!data || !data.sounds.length) return;
 		if (idx < 0 || idx >= data.sounds.length) return;
 		var snd = data.sounds[idx];
 		if (!snd.playable) return;
 		currentSoundIdx = idx;
+		repeatOnceLeft = repeatMode === 'once' ? 1 : 0;
 		var g = encodeURIComponent(currentGame);
 		elAudio.src = '/__api__/ripped/audio?game=' + g + '&id=' + snd.id + '&fmt=play';
 		elTrack.textContent = snd.name;
@@ -1879,6 +1922,22 @@
 		if (!data || !data.sounds.length) return;
 		playSoundAt((currentSoundIdx + 1) % data.sounds.length);
 	});
+	elBtnRepeat.addEventListener('click', function () {
+		if (repeatMode === 'off') {
+			repeatMode = 'once';
+			repeatOnceLeft = 1;
+		} else if (repeatMode === 'once') {
+			repeatMode = 'infinite';
+			repeatOnceLeft = 0;
+		} else {
+			repeatMode = 'off';
+			repeatOnceLeft = 0;
+		}
+		updateRepeatUI();
+		var d = t();
+		var msg = repeatMode === 'once' ? d.repeatOnce : (repeatMode === 'infinite' ? d.repeatInf : d.repeatOff);
+		showToast(msg);
+	});
 
 	elAudio.addEventListener('play', function () {
 		elBtnPlay.classList.add('playing');
@@ -1900,8 +1959,19 @@
 		}
 	});
 	elAudio.addEventListener('ended', function () {
-		if (data && data.sounds.length > 1) {
-			playSoundAt((currentSoundIdx + 1) % data.sounds.length);
+		if (repeatMode === 'infinite') {
+			elAudio.currentTime = 0;
+			elAudio.play().catch(function () {});
+			return;
+		}
+		if (repeatMode === 'once' && repeatOnceLeft > 0) {
+			repeatOnceLeft--;
+			elAudio.currentTime = 0;
+			elAudio.play().catch(function () {});
+			return;
+		}
+		if (data && currentSoundIdx >= 0 && currentSoundIdx + 1 < data.sounds.length) {
+			playSoundAt(currentSoundIdx + 1);
 		}
 	});
 	elSeek.addEventListener('input', function () {
@@ -1976,7 +2046,9 @@
 		barBottom: '#394B59',
 		barShine: '#9BB5C3',
 		border: '#141D24',
-		titleOutline: '#141D24'
+		titleOutline: '#141D24',
+		activeRim: 'none',
+		inactiveRim: 'none'
 	};
 	if (window.NitromeCombobox && typeof window.NitromeCombobox.applyTheme === 'function') {
 		window.NitromeCombobox.applyTheme(RIPPED_SLATE_THEME);

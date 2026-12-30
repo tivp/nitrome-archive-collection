@@ -30,10 +30,10 @@ No incluye ningún archivo `.swf` ni datos de juegos protegidos: cada usuario de
 | 6 | Multi-idioma | Soporte completo en **Español**, **English** y **Русский** con búsqueda instantánea en tiempo real. |
 | 7 | Ripper recursivo (tag 87) | Panel **Extra** dividido en Sprites y Música capaz de extraer SWFs anidados dentro de `DefineBinaryData` (recuperando recursos ocultos en juegos como *Aquanaut*, *Flash Cat*, *Magic Touch*, *Off The Rails* y *Thin Ice*). |
 | 8 | Visor de sprites y portapapeles | Vista de lista o grilla, visor grande estilo Windows Photos (zoom, arrastre y navegación con flechas), descarga inteligente y botón **Copiar en el portapapeles**. |
-| 9 | Reproductor de música estilo Winamp | Muestra la carátula del juego sin marco extra, nombre de la pista y especificaciones (`FMT, kHz, kbps, Stereo/Mono`), barra de progreso y decodificación de `MP3`, `WAV`, `ADPCM`, `OGG`, `FLAC`, `XM`, `IT`, `S3M`, `MOD`, `MID` y **Nellymoser / Speex** vía `ffmpeg`. |
+| 9 | Reproductor de música estilo Winamp | Carátula limpia, nombre y specs (`FMT, kHz, kbps, Stereo/Mono`), barra de progreso con dial de 2 líneas, botón **Repetir** de 3 estados (desactivado / 1 vez / infinito) y soporte para `MP3`, `WAV`, `ADPCM`, `OGG`, `FLAC`, `XM`, `IT`, `S3M`, `MOD`, `MID` y **Nellymoser / Speex** vía `ffmpeg`. |
 | 10 | Exportador ZIP inteligente | Botón **ZIP** tanto en **Sprites** (originales o todos como PNG) como en **Música** (OST `>30s` o todo original + `cover.png`). Si solo hay una opción disponible, inicia la descarga al instante sin abrir menú. |
 | 11 | Descargas limpias en WebView2 | Las descargas se gestionan vía `fetch` + `Blob` y diálogo nativo de guardado, evitando pantallas en negro o navegación accidental del panel. |
-| 12 | Ejecutable nativo en Rust | Servidor HTTP local embebido, icono oficial de Nitrome y ventana nativa ligera con `tao` / `wry` sin dependencias externas. |
+| 12 | Ejecutable nativo e icono dinámico | Servidor HTTP local embebido y ventana ligera con `tao` / `wry`. El icono de la barra de tareas cambia a **azul** al abrir juegos cargados por URL online (ej. *Mutiny*) y vuelve al **rosa** clásico en juegos locales. |
 
 ---
 

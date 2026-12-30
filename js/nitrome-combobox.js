@@ -117,6 +117,15 @@
 		var pillDark = mix(mix(barBot, [0, 0, 0], 0.45), outline, 0.30);
 		var sbCore = [0, 0, 0];
 
+		var activeFill = saturate(mix(barTop, barBot, 0.16), 1.15);
+		var activeRim = m.activeRim === 'none'
+			? activeFill
+			: (m.activeRim ? hexToRgb(m.activeRim) : mix(barTop, [255, 255, 255], 0.80));
+		var inactiveFill = saturate(mix(barBot, [0, 0, 0], 0.20), 1.08);
+		var inactiveRim = m.inactiveRim === 'none'
+			? inactiveFill
+			: (m.inactiveRim ? hexToRgb(m.inactiveRim) : saturate(mix(barBot, barTop, 0.46), 1.10));
+
 		return {
 			outer: ensureDark(mix(darkHue, barBot, 0.20), 0.055),
 			shine: mix(barShine, [255, 255, 255], 0.16),
@@ -129,10 +138,10 @@
 			panelSide: mix(barBot, barTop, 0.48),
 			panelBody: saturate(mix(barBot, barTop, 0.16), 1.06),
 			pillDark: pillDark,
-			activeRim: mix(barTop, [255, 255, 255], 0.80),
-			activeFill: saturate(mix(barTop, barBot, 0.16), 1.15),
-			inactiveRim: saturate(mix(barBot, barTop, 0.46), 1.10),
-			inactiveFill: saturate(mix(barBot, [0, 0, 0], 0.20), 1.08),
+			activeRim: activeRim,
+			activeFill: activeFill,
+			inactiveRim: inactiveRim,
+			inactiveFill: inactiveFill,
 			caret: ensureDark(mix(outline, barBot, 0.14), 0.060),
 			textOutline: ensureDark(mix(outline, barBot, 0.10), 0.052),
 			white: [255, 255, 255],

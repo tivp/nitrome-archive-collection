@@ -242,6 +242,11 @@ window.addEventListener("DOMContentLoaded", function () {{
         player.focus();
     }}).catch(function (err) {{
         console.error("Error al ejecutar SWF:", err);
+        var box = document.createElement("div");
+        box.style.cssText = "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#101820;color:#fff;font-family:'Segoe UI',Arial,sans-serif;text-align:center;line-height:1.5;font-size:13px;";
+        var msg = String((err && err.message) || err || "Error al cargar SWF remoto");
+        box.innerHTML = "<div><div style='color:#59acff;font-weight:700;font-size:15px;margin-bottom:8px;'>No se pudo cargar el SWF online</div><div style='color:#cfd8e3;max-width:460px;word-break:break-word;'>" + msg.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + "</div></div>";
+        document.body.appendChild(box);
     }});
 }});
 </script>
@@ -474,6 +479,24 @@ fn handle_request(req: Request, site_root: &Path) {
                 "application/wasm",
                 "public, max-age=31536000, immutable",
             );
+            return;
+        }
+        "/__player__" => {
+            let params = parse_query(query);
+            let Some(remote_url) = params.get("url").map(|s| s.trim()) else {
+                respond_string(req, 400, "Falta parámetro url".to_string(), "text/plain; charset=utf-8");
+                return;
+            };
+            if !(remote_url.starts_with("http://") || remote_url.starts_with("https://")) {
+                respond_string(req, 400, "URL inválida".to_string(), "text/plain; charset=utf-8");
+                return;
+            }
+            let base_dir = match remote_url.rfind('/') {
+                Some(idx) => &remote_url[..=idx],
+                None => remote_url,
+            };
+            let html = ruffle_player_html(remote_url, base_dir);
+            respond_string(req, 200, html, "text/html; charset=utf-8");
             return;
         }
         p if p.starts_with("/__api__/ripped/") => {

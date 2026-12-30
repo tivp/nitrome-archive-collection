@@ -11,9 +11,11 @@ use tao::window::{Fullscreen, Icon, WindowBuilder};
 use wry::{NewWindowResponse, WebViewBuilder};
 
 const WINDOW_ICON_RGBA: &[u8] = include_bytes!("../assets/nitrome_64.rgba");
+const WINDOW_ICON_BLUE_RGBA: &[u8] = include_bytes!("../assets/nitrome_64_blue.rgba");
 
 enum UserEvent {
     SetFullscreen(bool),
+    SetOnlineIcon(bool),
 }
 
 fn is_nitrome_root(dir: &Path) -> bool {
@@ -108,12 +110,13 @@ fn main() {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
-    let window_icon = Icon::from_rgba(WINDOW_ICON_RGBA.to_vec(), 64, 64).ok();
+    let window_icon_pink = Icon::from_rgba(WINDOW_ICON_RGBA.to_vec(), 64, 64).ok();
+    let window_icon_blue = Icon::from_rgba(WINDOW_ICON_BLUE_RGBA.to_vec(), 64, 64).ok();
 
     let window = WindowBuilder::new()
         .with_title("Nitrome Archive Collection")
         .with_inner_size(LogicalSize::new(1120.0, 760.0))
-        .with_window_icon(window_icon)
+        .with_window_icon(window_icon_pink.clone())
         .build(&event_loop)
         .expect("No se pudo crear la ventana");
 
@@ -145,6 +148,12 @@ fn main() {
             "fullscreen:off" => {
                 let _ = proxy.send_event(UserEvent::SetFullscreen(false));
             }
+            "icon:online" => {
+                let _ = proxy.send_event(UserEvent::SetOnlineIcon(true));
+            }
+            "icon:local" => {
+                let _ = proxy.send_event(UserEvent::SetOnlineIcon(false));
+            }
             _ => {}
         })
         .build(&window)
@@ -158,6 +167,13 @@ fn main() {
                     window.set_fullscreen(Some(Fullscreen::Borderless(None)));
                 } else {
                     window.set_fullscreen(None);
+                }
+            }
+            Event::UserEvent(UserEvent::SetOnlineIcon(online)) => {
+                if online {
+                    window.set_window_icon(window_icon_blue.clone());
+                } else {
+                    window.set_window_icon(window_icon_pink.clone());
                 }
             }
             Event::WindowEvent {

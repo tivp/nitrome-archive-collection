@@ -4,7 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<title>Nitrome Archive Collection</title>
-	<link rel="icon" type="image/gif" href="img/favicon.gif" />
+	<link id="siteFavicon" rel="icon" type="image/gif" href="img/favicon.gif" />
 	<style>
 		@font-face {
 			font-family: 'monacoregular';
@@ -20,6 +20,13 @@
 			font-family: 'NitromePixel';
 			src: url('font/PressStart2P.ttf') format('truetype');
 			font-weight: normal;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'PixelifySans';
+			src: url('font/PixelifySans-Bold.ttf') format('truetype');
+			font-weight: 700;
 			font-style: normal;
 			font-display: swap;
 		}
@@ -66,16 +73,19 @@
 			text-decoration: underline;
 		}
 		h2 {
-			font-family: 'monacoregular', Arial, sans-serif;
-			font-size: 17px;
-			font-weight: bold;
+			font-family: 'PixelifySans', Arial, sans-serif;
+			font-size: 10px;
+			font-weight: 700;
+			font-synthesis: none;
 			color: #FFF;
 			margin: 0;
 			padding: 0;
 		}
 		h3 {
-			font-family: 'monacoregular', Arial, sans-serif;
-			font-size: 17px;
+			font-family: 'PixelifySans', Arial, sans-serif;
+			font-size: 10px;
+			font-weight: 700;
+			font-synthesis: none;
 			color: #FB4;
 			margin: 0;
 			padding: 3px 0;
@@ -174,7 +184,7 @@
 			padding: 3px 10px;
 			background: rgba(0, 0, 0, 0.68);
 			border-radius: 0 4px 4px 0;
-			line-height: 1.15;
+			line-height: 10px;
 		}
 		#selectSkin li.skin-item:hover {
 			cursor: pointer;
@@ -763,12 +773,31 @@
 		var active_game_rel = null;
 		var active_game_title = '';
 		var active_game_dir = 'swf/';
+		var active_game_is_online = false;
 		var ripped_loaded = false;
 		var ripped_game_rel = null;
 		var ripped_game_title = '';
 		var ripped_sync_pending = true;
 		var last_game_rel = 'avalanche/avalanche.swf';
 		var last_game_title = 'Avalanche';
+		function setOnlineIcon(isOnline){
+			var online = Boolean(isOnline);
+			var fav = document.getElementById('siteFavicon');
+			if (fav) {
+				if (online) {
+					fav.setAttribute('type', 'image/png');
+					fav.setAttribute('href', 'img/favicon_blue.png');
+				} else {
+					fav.setAttribute('type', 'image/gif');
+					fav.setAttribute('href', 'img/favicon.gif');
+				}
+			}
+			if (window.ipc && typeof window.ipc.postMessage === 'function') {
+				try {
+					window.ipc.postMessage(online ? 'icon:online' : 'icon:local');
+				} catch (e) {}
+			}
+		}
 		function postToFrames(msg){
 			var ids = ['homeContainer', 'swfContainer', 'rippedContainer'];
 			for (var i = 0; i < ids.length; i++) {
@@ -1157,6 +1186,7 @@
 				homeEl.setAttribute('src', 'swf/00-instructions.html?lang=' + encodeURIComponent(current_lang));
 			}
 			window_mode = 'home';
+			setOnlineIcon(false);
 			syncTitles();
 		}
 		function loadFreshGame(width, height, src, dir, title){
@@ -1165,6 +1195,7 @@
 			}
 			var w = parseInt(width, 10) || 550;
 			var h = parseInt(height, 10) || 400;
+			var isOnline = /^https?:\/\//i.test(src);
 			var homeEl = document.getElementById('homeContainer');
 			var swfEl = document.getElementById('swfContainer');
 			setFrameSuspended(homeEl, true);
@@ -1177,9 +1208,10 @@
 			active_game_rel = src;
 			active_game_title = title || src;
 			active_game_dir = dir || 'swf/';
+			active_game_is_online = isOnline;
 			current_swf_width = w;
 			current_swf_height = h;
-			if (active_game_dir === 'swf/') {
+			if (!isOnline && active_game_dir === 'swf/') {
 				last_game_rel = src;
 				last_game_title = active_game_title;
 				ripped_sync_pending = true;
@@ -1188,9 +1220,14 @@
 			$(swfEl).css({ width: w, height: h });
 			setFrameSuspended(swfEl, false);
 			window_mode = 'game';
+			setOnlineIcon(isOnline);
 			syncTitles();
-			var sep = src.indexOf('?') === -1 ? '?' : '&';
-			$('#swfContainer').attr('src', active_game_dir + src + sep + '_r=' + Date.now());
+			if (isOnline) {
+				$('#swfContainer').attr('src', '/__player__?url=' + encodeURIComponent(src) + '&_r=' + Date.now());
+			} else {
+				var sep = src.indexOf('?') === -1 ? '?' : '&';
+				$('#swfContainer').attr('src', active_game_dir + src + sep + '_r=' + Date.now());
+			}
 		}
 		function resumeActiveGame(shouldFocus){
 			if (!has_active_game) return false;
@@ -1206,6 +1243,7 @@
 			}
 			setFrameSuspended(swfEl, false);
 			window_mode = 'game';
+			setOnlineIcon(active_game_is_online);
 			syncTitles();
 			resumeGamePlayer(shouldFocus);
 			return true;
@@ -1247,6 +1285,7 @@
 
 			setFrameSuspended(rippedEl, false);
 			window_mode = 'ripped';
+			setOnlineIcon(false);
 			if (!ripped_loaded) {
 				ripped_loaded = true;
 				ripped_game_rel = targetRel;
@@ -1955,7 +1994,7 @@
 			<h3>Mirror Image</h3>
 			Usa tus poderes de reflejo para cruzar el escenario y llegar a la meta.
 		</li>
-		<li data-swf="550,400,mutiny/mutiny.swf">
+		<li data-swf="550,400,https://www.nitrome.com/games/mutiny/mutiny.swf">
 			<img src="img/ico/ico_mutiny.png" alt="mutiny" />
 			<h3>Mutiny</h3>
 			Combate entre piratas con todo tipo de armas en este duelo táctico para dos.
